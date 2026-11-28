@@ -62,7 +62,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
     fun update() {
 
         if (!isAuto) {
-            visionPortal.close()
+//            visionPortal.close()
 //            visionPortal.stopStreaming()
         }
 
@@ -91,9 +91,11 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
         val currentDetections: MutableList<AprilTagDetection> = aprilTag.getDetections()
 
+        Log.i("detections", currentDetections.toString())
         isNotEmpty = currentDetections.isNotEmpty()
 
-        if (isNotEmpty && abs(ppRobotPose.x) > 36 && liveUpdate) {
+
+        if (isNotEmpty && (abs(ppRobotPose.x) > 36 || abs(ppRobotPose.y) > 24) &&liveUpdate) {
             var count = 0
             for (detection in currentDetections) {
                 if (detection is AprilTagClusterDetection && detection.ftcPose != null) {
@@ -128,34 +130,34 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
                     count++
                     if (clusterName.lowercase().contains("audience")) {
-                        if (pitch > 0 && isRed) {
+                        if (abs(roll) > 90 && isRed) {
                             Log.i("hive", "a")
-                            rightHive = true
-                        } else if (pitch > 0 && !isRed) {
-                            Log.i("hive", "b")
                             rightHive = false
+                        } else if (abs(roll) > 90 && !isRed) {
+                            Log.i("hive", "b")
+                            rightHive = true
                         }
-//                        } else if (pitch < 0 && isRed){
-//                            Log.i("hive", "c")
-//                            rightHive = false
-//                        } else if (pitch < 0 && !isRed){
-//                            Log.i("hive", "d")
-//                            rightHive = true
-//                        }
-                    } else if (clusterName.lowercase().contains("scoring")) {
-                        if (pitch > 0 && isRed) {
+                        else if (abs(roll) < 90 && isRed){
+                            Log.i("hive", "c")
+                            rightHive = true
+                        } else if (pitch < 90 && !isRed){
                             Log.i("hive", "d")
                             rightHive = false
-                        } else if (pitch > 0 && !isRed) {
-                            Log.i("hive", "e")
+                        }
+                    } else if (clusterName.lowercase().contains("scoring")) {
+                        if (abs(roll) > 90 && isRed) {
+                            Log.i("hive", "d")
                             rightHive = true
-//                        } else if (pitch < 0 && isRed){
-//                            Log.i("hive", "f")
-//                            rightHive = true
-//                        } else if (pitch < 0 && !isRed){
-//                            Log.i("hive", "g")
-//                            rightHive = false
-//                        }
+                        } else if (abs(roll) > 90 && !isRed) {
+                            Log.i("hive", "e")
+                            rightHive = false
+                        } else if (abs(roll) < 90 && isRed){
+                            Log.i("hive", "f")
+                            rightHive = false
+                        } else if (pitch < 90 && !isRed){
+                            Log.i("hive", "g")
+                            rightHive = true
+                        }
                         }
                     }
                 }
@@ -170,4 +172,4 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
         }
 
-    }}
+    }

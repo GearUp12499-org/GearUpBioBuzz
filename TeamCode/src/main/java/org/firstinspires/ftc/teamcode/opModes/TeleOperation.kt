@@ -39,6 +39,7 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
         intakeShootMachine.init()
         rampMachine.init()
         aimingMachine.init()
+        robotState.liveUpdate = true
         while (opModeIsActive()) {
 
             robotState.update()
