@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.hardware.RobotPose
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.DriveMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.REmoverImpl
@@ -14,7 +15,8 @@ class REmoverTuning: LinearOpMode() {
     lateinit var hw: GerthaHardwareMap
     override fun runOpMode() {
         hw = GerthaHardwareMap(hardwareMap)
-        val robotState = RobotState(hw)
+        val poseSet = PoseSet(true)
+        val robotState = RobotState(hw, poseSet = poseSet)
         val gamepadState = GamepadState(gamepad1, gamepad2)
         val driveMachine = DriveMachine(hw)
 

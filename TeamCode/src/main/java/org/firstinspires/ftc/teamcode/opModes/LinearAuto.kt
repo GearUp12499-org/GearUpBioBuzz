@@ -96,7 +96,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
         hw = GerthaHardwareMap(hardwareMap)
 
-        robotState = RobotState(hw, isRed, true)
+        robotState = RobotState(hw, isRed, true, poseSet)
         robotState.init(startPose)
 
         val gamepadState = GamepadState(gamepad1, gamepad2)

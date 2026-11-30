@@ -6,14 +6,25 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.hardware.RobotPose
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.vision.VisionPortal
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.tan
 
-class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, val isAuto: Boolean = false) {
+class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, val isAuto: Boolean = false, val poseSet: PoseSet) {
+
+    val cameraAngle = PI/4.0
+    val xCameraOffset = 4.0
+    val yCameraOffset = 3.0
+    // x means width, y means length from back
 
     var liveUpdate = false
 
@@ -22,6 +33,11 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
     var ppThetaDeg: Double = 0.0
     var ppThetaRad: Double = 0.0
     var ppRobotPose = RobotPose(ppX, ppY, ppThetaRad)
+
+    var cameraX: Double = 0.0
+
+    var cameraY: Double = 0.0
+    var targetHive: RobotPose = poseSet.RIGHT_HIVE_AT
 
 
     var velXM: Double = 0.0
@@ -35,6 +51,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
     val aprilTag = AprilTagProcessor.easyCreateWithDefaults()
     val visionPortal = VisionPortal.easyCreateWithDefaults(hw.webcam1, aprilTag)
+    lateinit var currentDetections: MutableList<AprilTagDetection>
 
 
     var rightHive = true
@@ -56,10 +73,18 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
         ppThetaRad = ppPose.getHeading(AngleUnit.RADIANS)
         ppThetaDeg = ppPose.getHeading(AngleUnit.DEGREES)
         ppRobotPose = RobotPose(ppX, ppY, ppThetaRad)
+
+        cameraX = ppX
+        cameraY = ppY
         hw.pollenTurretEncoder.reset()
     }
 
     fun update() {
+        if(rightHive){
+            targetHive = poseSet.RIGHT_HIVE_AT
+        }else{
+            targetHive = poseSet.LEFT_HIVE_AT
+        }
 
         if (!isAuto) {
 //            visionPortal.close()
@@ -89,7 +114,58 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
         blue = hw.color.blue()
         green = hw.color.green()
 
-        val currentDetections: MutableList<AprilTagDetection> = aprilTag.getDetections()
+        currentDetections = aprilTag.getDetections()
+
+        for(detection in currentDetections){
+            if(detection is AprilTagSingleDetection){
+                continue
+            }else if(detection is AprilTagClusterDetection){
+                val cluster = detection;
+                val clusterName = cluster.metadata.name;
+                if(isRed){
+                    if(clusterName.lowercase().contains("blue")) continue
+                    if(rightHive && clusterName.lowercase().contains("scoring")) continue
+                    if(!rightHive && clusterName.lowercase().contains("audience")) continue
+                }else{
+                    if(clusterName.lowercase().contains("red")) continue
+                    if(!rightHive && clusterName.lowercase().contains("scoring")) continue
+                    if(rightHive && clusterName.lowercase().contains("audience")) continue
+                }
+                if(cluster.metadata != null && cluster.ftcPose != null){
+                    var x = cluster.ftcPose.x;
+                    val y = cluster.ftcPose.y
+                    val z = cluster.ftcPose.z;
+                    val A = atan2(z,y);
+                    val B = cameraAngle + A;
+                    val H = hypot(z,y)
+                    var f = cos(B) * H
+                    val up = tan(B) * H
+
+                    Log.i("apriltagF", f.toString())
+                    Log.i("apriltagX", x.toString())
+                    f -= yCameraOffset
+                    x -= xCameraOffset
+                    if(isRed){
+                        if(rightHive){
+                            cameraX = poseSet.RIGHT_HIVE_AT.x - f
+                            cameraY = poseSet.RIGHT_HIVE_AT.y + x
+                        }else{
+                            cameraX = poseSet.LEFT_HIVE_AT.x + f
+                            cameraY = poseSet.LEFT_HIVE_AT.y - x
+                        }
+                    }else{
+                        if(rightHive){
+                            cameraX = poseSet.RIGHT_HIVE_AT.x + f
+                            cameraY = poseSet.RIGHT_HIVE_AT.y - x
+                        }else{
+                            cameraX = poseSet.LEFT_HIVE_AT.x - f
+                            cameraY = poseSet.LEFT_HIVE_AT.y + x
+                        }
+                    }
+
+                }
+            }
+        }
 
         Log.i("detections", currentDetections.toString())
         isNotEmpty = currentDetections.isNotEmpty()

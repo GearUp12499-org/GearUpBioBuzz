@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.robot.Robot
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.hardware.RobotPose
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.TurretImplPID
@@ -18,8 +19,8 @@ class TurretTest: LinearOpMode() {
     override fun runOpMode() {
 
         hw = GerthaHardwareMap(hardwareMap)
-
-        val robotState = RobotState(hw)
+        val poseSet = PoseSet(true)
+        val robotState = RobotState(hw, poseSet = poseSet)
         val turretImplPID = TurretImplPID(hw)
         val gamepadState = GamepadState(gamepad1, gamepad2)
 

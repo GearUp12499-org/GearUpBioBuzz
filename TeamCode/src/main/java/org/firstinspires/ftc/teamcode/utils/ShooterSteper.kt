@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap.*
 import org.firstinspires.ftc.teamcode.ShooterImpl
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.IntakeShootMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
@@ -22,7 +23,8 @@ class ShooterSteper : LinearOpMode() {
         var wasb = false
 
         hw = GerthaHardwareMap(hardwareMap)
-        val robotState = RobotState(hw)
+        val poseSet = PoseSet(true)
+        val robotState = RobotState(hw, poseSet = poseSet)
         val gamepadState = GamepadState(gamepad1, gamepad2)
         val shooterImpl = ShooterImpl(hw)
         val intakeShootMachine = IntakeShootMachine(hw)
