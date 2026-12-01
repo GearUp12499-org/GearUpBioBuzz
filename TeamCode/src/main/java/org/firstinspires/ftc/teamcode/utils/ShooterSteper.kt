@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.Po
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.IntakeShootMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
+import kotlin.math.abs
 
 @TeleOp
 class ShooterSteper : LinearOpMode() {
@@ -44,6 +45,14 @@ class ShooterSteper : LinearOpMode() {
             } else if (gamepad1.left_trigger > 0.5 && !wasb){
                 targetVel -= 20
             }
+
+            if (gamepad1.dpad_down) {
+                shooterImpl.pushThreshold = 0
+            } else {
+                shooterImpl.pushThreshold = shooterImpl.defaultPushThreshold
+            }
+            telemetry.addData("push threshold", shooterImpl.pushThreshold)
+
 
             if (gamepad2.x) {
                 hw.pollenBallStop.position = POLLEN_GO
