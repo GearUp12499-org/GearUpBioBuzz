@@ -5,10 +5,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap.*
 import org.firstinspires.ftc.teamcode.ShooterImpl
+import org.firstinspires.ftc.teamcode.hardware.RobotPose
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.AimingMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.IntakeShootMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.TurretImplPID
 import kotlin.math.abs
 
 @TeleOp
@@ -22,6 +25,7 @@ class ShooterSteper : LinearOpMode() {
 
         var wasa = false
         var wasb = false
+        var wasx = false
 
         hw = GerthaHardwareMap(hardwareMap)
         val poseSet = PoseSet(true)
@@ -29,15 +33,21 @@ class ShooterSteper : LinearOpMode() {
         val gamepadState = GamepadState(gamepad1, gamepad2)
         val shooterImpl = ShooterImpl(hw)
         val intakeShootMachine = IntakeShootMachine(hw)
+        val turretImplPID = TurretImplPID(hw)
+        val aimingMachine = AimingMachine(hw,poseSet)
 
         waitForStart()
+
+        robotState.init(poseSet.CORNER_START)
 
         intakeShootMachine.init()
 
         while(opModeIsActive()){
 
+            val target = aimingMachine.getTargetFromPinpoint(robotState.ppRobotPose)
             gamepadState.update()
             robotState.update()
+           // turretImplPID.update(target)
             intakeShootMachine.update(robotState, gamepadState)
 
             if (gamepad1.right_trigger > 0.5 && !wasa){
@@ -45,13 +55,18 @@ class ShooterSteper : LinearOpMode() {
             } else if (gamepad1.left_trigger > 0.5 && !wasb){
                 targetVel -= 20
             }
-
+            if (gamepad1.x && !wasx){
+                robotState.rightHive = !robotState.rightHive
+            }
             if (gamepad1.dpad_down) {
                 shooterImpl.pushThreshold = 0
             } else {
                 shooterImpl.pushThreshold = shooterImpl.defaultPushThreshold
             }
             telemetry.addData("push threshold", shooterImpl.pushThreshold)
+            telemetry.addData("RightHive", robotState.rightHive)
+            telemetry.addData("TurretTarget", target)
+            telemetry.addData("ActualTurret", turretImplPID.currentDeg)
 
 
             if (gamepad2.x) {
@@ -63,6 +78,7 @@ class ShooterSteper : LinearOpMode() {
 
             wasa = gamepad1.right_trigger > 0.5
             wasb = gamepad1.left_trigger > 0.5
+            wasx = gamepad1.x
 
 //            hw.setPollenVelocity(targetVel)
 //            hw.pollenShooter.power = 1.0
@@ -73,6 +89,8 @@ class ShooterSteper : LinearOpMode() {
             telemetry.addData("power", hw.pollenShooter.power)
             telemetry.addData("targetVel", targetVel)
             telemetry.addData("actualVel", hw.pollenShooter.velocity)
+            telemetry.addData("distance", GerthaHardwareMap.distance(robotState, poseSet))
+            telemetry.addLine("XYA: (%.2f %.2f %.2f)".format(robotState.ppX, robotState.ppY, robotState.ppThetaDeg))
             telemetry.update()
         }
     }

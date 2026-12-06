@@ -33,10 +33,10 @@ class TurretTest: LinearOpMode() {
         while (opModeIsActive()){
 
             if (gamepadState.rt1) {
-                target += 10.0
+                target += 90.0
             }
             else if (gamepadState.lt1) {
-                target -= 10.0
+                target -= 90.0
             }
 
             if (gamepadState.rb1){
@@ -54,10 +54,10 @@ class TurretTest: LinearOpMode() {
             }
 
             if (gamepadState.start1) {
-                TurretImplPID.kd += 0.001
+                TurretImplPID.kd += 0.0001
             }
             else if (gamepadState.jx1 > 0.5) {
-                TurretImplPID.kd -= 0.001
+                TurretImplPID.kd -= 0.0001
             }
 
             val currentTicks = hw.pollenTurretEncoder.getCurrentPosition()

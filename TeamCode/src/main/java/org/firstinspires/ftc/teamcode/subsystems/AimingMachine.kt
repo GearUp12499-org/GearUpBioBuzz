@@ -57,18 +57,20 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
         justTransitioned = prevState != state
         prevState = state
-        val horizontalDistance = distance(robotState, poseSet) * 0.0254
-        val top = (-9.8) * (horizontalDistance * horizontalDistance)
-        val bottom = (2 * Math.cos(ANGLE_OF_SHOT) * Math.cos(ANGLE_OF_SHOT) * (DISTANCE_TO_TOP - (horizontalDistance * tan(ANGLE_OF_SHOT))))
-        val velMps = Math.sqrt(top / bottom)
+        val horizontalDistance = distance(robotState, poseSet) // * 0.0254
+
+//        val top = (-9.8) * (horizontalDistance * horizontalDistance)
+//        val bottom = (2 * Math.cos(ANGLE_OF_SHOT) * Math.cos(ANGLE_OF_SHOT) * (DISTANCE_TO_TOP - (horizontalDistance * tan(ANGLE_OF_SHOT))))
+//        val velMps = Math.sqrt(top / bottom)
         // 126.25m 474.5b
 //        val velShooter = (126.25 * velMps) + 474.5
 //        var velShooter = (92.23 * velMps) + 283.4 //11-21
-        var velShooter = (91.23 * velMps) + 271.4
+//        var velShooter = (91.23 * velMps) + 271.4
         //92.23
-        if (abs(bottom) < 0.001){
-            velShooter = 800.0
-        }
+        var velShooter = 2.34774 * horizontalDistance +738.47063
+//        if (abs(bottom) < 0.001){
+//            velShooter = 800.0
+//        }
         val diffOff20 = velShooter % 20
 
         if (diffOff20 <= 10){
@@ -78,8 +80,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
             velShooter += (20 - diffOff20)
         }
         Log.i("distance", horizontalDistance.toString())
-        Log.i("top", top.toString())
-        Log.i("bottom", bottom.toString())
+//        Log.i("top", top.toString())
+//        Log.i("bottom", bottom.toString())
         Log.i("Target", velShooter.toString())
 
         val targetDeg = getTargetFromPinpoint(robotState.ppRobotPose)
@@ -156,7 +158,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
         return 180 * radians / PI
     }
 
-    private fun getTargetFromPinpoint(currentPose: RobotPose): Double {
+
+    public fun getTargetFromPinpoint(currentPose: RobotPose): Double {
         val x = targetPose.x - (currentPose.x)
         val y = targetPose.y - (currentPose.y)
         val robotAngle = toDeg(currentPose.a)

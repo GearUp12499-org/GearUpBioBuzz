@@ -11,17 +11,19 @@ import kotlin.math.atan2
 class TurretImplPID(private val hw: GerthaHardwareMap) {
 
     //servo is in CR, counter clockwise is positive ticks, don't know ticks per degree yet
-
+var currentDeg = 0.0
     companion object {
         const val TICKS_PER_DEGREE = 74.959
         const val CLOCKWISE_DEG_LIMIT = -90.0
         const val COUNTER_CLOCKWISE_DEG_LIMIT = 168.0
-        const val SLEW_RATE_LIMITER = 0.3
-        const val I_DEG_THRESHOLD = 0.0
+        const val SLEW_RATE_LIMITER = 0.1
+        const val I_DEG_THRESHOLD = 10.0
 
-        var kp = 0.016
-        var ki = 0.0006
-        var kd = 0.002
+        const val I_SPEED_LIMIT = 14000
+
+        var kp = 0.02
+        var ki = 0.0007
+        var kd = 0.0002
     }
 
     var prevError = 0.0
@@ -41,13 +43,13 @@ class TurretImplPID(private val hw: GerthaHardwareMap) {
             targetDeg = CLOCKWISE_DEG_LIMIT
         }
 
-        val currentDeg = hw.pollenTurretEncoder.getCurrentPosition() / TICKS_PER_DEGREE
+        currentDeg = hw.pollenTurretEncoder.getCurrentPosition() / TICKS_PER_DEGREE
         val errorDeg = targetDeg - currentDeg
 
         val currentTime = System.nanoTime() / 1e9
         var dt = 0.0
         if (prevTime != 0.0) {
-            dt = currentTime - prevTime / 1e9
+            dt = currentTime - prevTime
         }
         prevTime = currentTime
 
@@ -55,14 +57,14 @@ class TurretImplPID(private val hw: GerthaHardwareMap) {
 
         val d = if (dt > 0.0) kd * (errorDeg - prevError) / dt else 0.0
 
-        if (abs(errorDeg) < I_DEG_THRESHOLD) {
+        if (abs(d/kd) < I_SPEED_LIMIT) {
             I_sum += errorDeg * dt
         } else {
             I_sum = 0.0
         }
         val i = ki * I_sum
 
-        var power = p + i + d
+        var power = p + i - d
 
 
         power = when {
