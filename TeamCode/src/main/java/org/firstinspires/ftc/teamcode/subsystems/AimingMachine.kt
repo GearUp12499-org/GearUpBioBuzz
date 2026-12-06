@@ -67,7 +67,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //        var velShooter = (92.23 * velMps) + 283.4 //11-21
 //        var velShooter = (91.23 * velMps) + 271.4
         //92.23
-        var velShooter = 2.34774 * horizontalDistance +738.47063
+        var velShooter = 3.098 * horizontalDistance + 738.47063
 //        if (abs(bottom) < 0.001){
 //            velShooter = 800.0
 //        }
@@ -160,9 +160,12 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
 
     public fun getTargetFromPinpoint(currentPose: RobotPose): Double {
-        val x = targetPose.x - (currentPose.x)
-        val y = targetPose.y - (currentPose.y)
         val robotAngle = toDeg(currentPose.a)
+        val turretX = -1.4 * Math.cos(currentPose.a) - (-3.5) * Math.sin(currentPose.a) + currentPose.x
+        val turretY = -1.4 * Math.sin(currentPose.a) + -3.5 * Math.cos(currentPose.a) + currentPose.y
+        var x = targetPose.x - (turretX)
+        var y = targetPose.y - (turretY)
+
         val goalAngle = toDeg(atan2(y, x))
 
         var targetAngle = (180 + goalAngle - robotAngle)
