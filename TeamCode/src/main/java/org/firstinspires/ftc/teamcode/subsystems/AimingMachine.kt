@@ -169,7 +169,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
         val goalAngle = toDeg(atan2(y, x))
 
         var targetAngle = (180 + goalAngle - robotAngle)
-
+//wertyuioytrtyuiopoiuytre
         while (targetAngle >= 180.0) targetAngle -= 360.0
         while (targetAngle < -180.0) targetAngle += 360.0
 
