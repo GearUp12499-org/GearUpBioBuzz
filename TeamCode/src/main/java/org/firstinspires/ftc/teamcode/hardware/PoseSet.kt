@@ -20,7 +20,7 @@ class PoseSet(val red: Boolean) {
         private val CORNER_START = RobotPose(65.0, 63.75, PI)
         private val CLOSE_START = RobotPose(-62.32, 38.34, PI/2)
         private val OTHER_FLOWER_PRESCORE = RobotPose(51.3, 23.4, 0.0)
-        private val OTHER_FLOWER_INTAKE = RobotPose(62.7, 23.4, 0.0)
+        private val OTHER_FLOWER_INTAKE = RobotPose(62.7, 24.0, 0.0)
         private val OTHER_FLOWER_OUT = RobotPose(41.3, 23.4, 0.0)
 
         private val SCORE_LEFT = RobotPose(57.3, 38.4, PI / 6.0)
@@ -28,7 +28,7 @@ class PoseSet(val red: Boolean) {
         private val SCORE_RIGHT = RobotPose(-57.3, 38.4, 5.0 * PI /6.0)
         private val SCORE_RIGHT_B = RobotPose(-58.5, 19.22, PI)
         private val DRIVER_FLOWER_PRESCORE = RobotPose(-21.4, 54.3, PI/2)
-        private val DRIVER_FLOWER_INTAKE = RobotPose(-21.4, 63.7, PI/2)
+        private val DRIVER_FLOWER_INTAKE = RobotPose(-21.4, 65.0, PI/2)
         private val PARK_RIGHT = RobotPose(22.7,60.1,PI/2)
         private val PARK_LEFT = RobotPose(49.3, 60.6, PI/2)
         private val PREGARDEN = RobotPose(-53.3, 65.5, PI)

@@ -33,7 +33,7 @@ public class GerthaHardwareMap extends HardwareMapper {
     public static final double DISTANCE_THRESHOLD = 4.0;
     public static final double POLLEN_GO = 0.58;
     public static final double POLLEN_STOP = 0.34;
-    public static final double AUTO_SHOOT_SPEED = 780.0;
+    public static final double AUTO_SHOOT_SPEED = 860.0;
     public static final double ANGLE_OF_SHOT = 1.222;
     //0.995
     //1.188

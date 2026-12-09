@@ -131,7 +131,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //                turretImpl.update(robotState)
                 shooterImpl.setTarget(constantVel)
                 shooterImpl.tickShooter()
-                turretImplPID.update(targetDeg)
+                turretImplPID.update(0.0)
 //                if (robotState.ppX > 0) {
 //                    turretImpl.setDegrees(15.0)
 //                }

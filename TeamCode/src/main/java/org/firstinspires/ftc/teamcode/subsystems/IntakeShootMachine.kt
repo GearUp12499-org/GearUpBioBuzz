@@ -128,7 +128,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 } else {
                     conditionContiniousStartTimeNs = 0L
                 }
-                if (getElapsedSec(stateStartTimeNs) > 1.5 || !isAuto){
+                if (getElapsedSec(stateStartTimeNs) > 5.0 || !isAuto){
                     Log.i("shoot", "timed out or wasn't first shot")
                     state = State.SHOOT
                 }
