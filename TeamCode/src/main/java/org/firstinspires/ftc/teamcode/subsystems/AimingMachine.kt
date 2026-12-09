@@ -9,6 +9,8 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.Po
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.tan
 
 class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: PoseSet) {
@@ -161,8 +163,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
     public fun getTargetFromPinpoint(currentPose: RobotPose): Double {
         val robotAngle = toDeg(currentPose.a)
-        val turretX = -1.4 * Math.cos(currentPose.a) - (-3.5) * Math.sin(currentPose.a) + currentPose.x
-        val turretY = -1.4 * Math.sin(currentPose.a) + -3.5 * Math.cos(currentPose.a) + currentPose.y
+        val turretX = -1.4 * cos(currentPose.a) + (-3.5) * sin(currentPose.a) + currentPose.x
+        val turretY = -1.4 * sin(currentPose.a) - -3.5 * cos(currentPose.a) + currentPose.y
         var x = targetPose.x - (turretX)
         var y = targetPose.y - (turretY)
 

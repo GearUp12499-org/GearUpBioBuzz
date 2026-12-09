@@ -23,7 +23,7 @@ var currentDeg = 0.0
 
         var kp = 0.02
         var ki = 0.0007
-        var kd = 0.0002
+        var kd = 0.0002 //divide by 10
     }
 
     var prevError = 0.0
@@ -59,7 +59,7 @@ var currentDeg = 0.0
 
         if (abs(d/kd) < I_SPEED_LIMIT) {
             I_sum += errorDeg * dt
-        } else {
+        } else if (errorDeg > 30.0){
             I_sum = 0.0
         }
         val i = ki * I_sum
