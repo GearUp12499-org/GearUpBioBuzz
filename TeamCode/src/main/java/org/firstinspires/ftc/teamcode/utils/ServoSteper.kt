@@ -38,9 +38,11 @@ class ServoSteper: LinearOpMode() {
                 pos2 -= 0.01
             }
 
-
-            hw.rightRamp.position = pos1
-            hw.leftRamp.position = 1.02 - pos1
+//
+//            hw.rightRamp.position = pos1
+//            hw.leftRamp.position = 1.02 - pos1
+//
+            hw.setPollenExtractor(pos1)
 
             telemetry.addData("position1", pos1)
             telemetry.addData("position2", 1.02 - pos1)

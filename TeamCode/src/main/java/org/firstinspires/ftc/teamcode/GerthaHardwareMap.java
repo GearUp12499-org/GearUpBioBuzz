@@ -144,7 +144,7 @@ public class GerthaHardwareMap extends HardwareMapper {
 
     public void setPollenExtractor(double pos) {
         rightRamp.setPosition(pos);
-        leftRamp.setPosition(1.02 - pos);
+        leftRamp.setPosition(1.00 - pos);
     }
 
     public void setPollenVelocity(double target){
