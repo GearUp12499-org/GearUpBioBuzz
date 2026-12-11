@@ -14,8 +14,8 @@ class TurretImplPID(private val hw: GerthaHardwareMap) {
 var currentDeg = 0.0
     companion object {
         const val TICKS_PER_DEGREE = 74.959
-        const val CLOCKWISE_DEG_LIMIT = -90.0
-        const val COUNTER_CLOCKWISE_DEG_LIMIT = 168.0
+        const val CLOCKWISE_DEG_LIMIT = -30.0
+        const val COUNTER_CLOCKWISE_DEG_LIMIT = 270.0
         const val SLEW_RATE_LIMITER = 0.1
         const val I_DEG_THRESHOLD = 10.0
 

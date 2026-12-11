@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet;
+import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -30,11 +32,21 @@ public class ApriltagIsLookingUp extends LinearOpMode {
         telemetry.addLine("Camera initialized");
         telemetry.update();
 
+        GerthaHardwareMap hw = new GerthaHardwareMap(hardwareMap);
+        PoseSet poseSet = new PoseSet(true);
+//        RobotState robotState = new RobotState(hw, true,false,poseSet);
+//        robotState.init(poseSet.CORNER_START);
+
+        ShooterImpl shooterImpl = new ShooterImpl(hw);
+        shooterImpl.init();
+        shooterImpl.setTarget(800);
         waitForStart();
 
         while (opModeIsActive()) {
             telemetryAprilTag();
             telemetry.update();
+
+//            shooterImpl.tickShooter();
             sleep(20);}
 
         if (visionPortal != null) {visionPortal.close();

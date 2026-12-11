@@ -30,7 +30,7 @@ public class GerthaHardwareMap extends HardwareMapper {
     public static final double POLLEN_UP = 0.07;
     public static final double POLLEN_ONLY = 0.42;
     public static final double POLLEN_EXTRACT = 0.5;
-    public static final double DISTANCE_THRESHOLD = 4.0;
+    public static final double DISTANCE_THRESHOLD = 3.5;
     public static final double POLLEN_GO = 0.58;
     public static final double POLLEN_STOP = 0.34;
     public static final double AUTO_SHOOT_SPEED = 860.0;

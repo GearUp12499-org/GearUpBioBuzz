@@ -37,6 +37,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
     var constantVel = 0.0
 
+    var autoAngleDeg = 0.0
+
     fun setHardcode(vel: Double) {
         constantVel = vel
     }
@@ -131,7 +133,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //                turretImpl.update(robotState)
                 shooterImpl.setTarget(constantVel)
                 shooterImpl.tickShooter()
-                turretImplPID.update(0.0)
+                turretImplPID.update(autoAngleDeg)
 //                if (robotState.ppX > 0) {
 //                    turretImpl.setDegrees(15.0)
 //                }

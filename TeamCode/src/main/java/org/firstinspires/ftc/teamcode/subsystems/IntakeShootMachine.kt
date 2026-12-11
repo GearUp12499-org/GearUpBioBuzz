@@ -88,7 +88,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 if(distance < DISTANCE_THRESHOLD) {
                    if (conditionContiniousStartTimeNs == 0L){
                        conditionContiniousStartTimeNs = System.nanoTime()
-                   } else if (getElapsedSec(conditionContiniousStartTimeNs) > 1.0){
+                   } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.75){
                        state = State.OFF
                    }
                 } else {

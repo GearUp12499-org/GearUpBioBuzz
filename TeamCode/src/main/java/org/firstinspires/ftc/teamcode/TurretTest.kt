@@ -33,10 +33,10 @@ class TurretTest: LinearOpMode() {
         while (opModeIsActive()){
 
             if (gamepadState.rt1) {
-                target += 90.0
+                target += 180.0
             }
             else if (gamepadState.lt1) {
-                target -= 90.0
+                target -= 180.0
             }
 
             if (gamepadState.rb1){
