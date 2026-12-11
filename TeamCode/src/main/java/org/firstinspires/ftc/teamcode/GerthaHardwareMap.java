@@ -85,6 +85,9 @@ public class GerthaHardwareMap extends HardwareMapper {
     @HardwareName("color")
     public RevColorSensorV3 color;
 
+    @HardwareName("wedgeColor")
+    public RevColorSensorV3 wedgeColor;
+
     @HardwareName("Control Hub")
     public VoltageSensor voltageSensor;
 

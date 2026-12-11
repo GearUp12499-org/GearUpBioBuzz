@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static java.lang.Math.abs;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -18,8 +19,9 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
+@Disabled
 @TeleOp(name = "ApriltagIsLookingUp")
-public class ApriltagIsLookingUp extends LinearOpMode {
+public class  ApriltagIsLookingUp extends LinearOpMode {
 
     private static final boolean USE_WEBCAM = true;
 

@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems
 
 import android.util.Log
-import com.qualcomm.robotcore.robot.Robot
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap.*
-import org.firstinspires.ftc.teamcode.ShooterImpl
 import kotlin.math.abs
 
 class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: Boolean = false) {
@@ -47,24 +45,48 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
 
     fun update(robotState: RobotState, gamepadState: GamepadState){
 
+        val chokeRed = hw.color.red()
+        val chokeBlue = hw.color.blue()
+        val chokeGreen = hw.color.green()
+
+        val wedgeRed = hw.wedgeColor.red()
+        val wedgeBlue = hw.wedgeColor.blue()
+        val wedgeGreen = hw.wedgeColor.green()
+
+        if (state != State.SHOOT || state != State.PRE_SHOOT){
+
+            if(chokeRed < 400) {
+                if (chokeBlue - chokeGreen > 20 && chokeBlue - chokeRed > 20) {
+                    Log.i("color", "blue with $chokeRed, $chokeGreen, $chokeBlue")
+                    state = State.OUTTAKE
+                }
+                else if (chokeRed - chokeBlue > 20 && chokeRed - chokeGreen > 20) {
+                    Log.i("color", "red with $chokeRed, $chokeGreen, $chokeBlue")
+                    state = State.OUTTAKE
+                }
+            }
+
+            if (wedgeRed < 170){
+                if (wedgeBlue - wedgeGreen > 20 && wedgeBlue - wedgeRed > 20) {
+                    Log.i("color", "blue with $wedgeRed, $wedgeGreen, $wedgeBlue")
+                    state = State.OUTTAKE
+                }
+                else if (wedgeRed - wedgeBlue > 20 && wedgeRed - wedgeGreen > 20) {
+                    Log.i("color", "red with $wedgeRed, $wedgeGreen, $wedgeBlue")
+                    state = State.OUTTAKE
+                }
+            }
+        }
+
         justTransitioned = (state != prevState)
         if (justTransitioned){
             Log.i("lastStateTime", getElapsedSec(stateStartTimeNs).toString())
             clearTimers()
         }
+
         prevState = state
 
-//        if (state != State.SHOOT || state != State.PRE_SHOOT){
-//
-//            if (robotState.blue - robotState.green > 100 && robotState.blue - robotState.red > 100) {
-//                Log.i("color", "blue")
-//                state = State.OUTTAKE
-//            }
-//            else if (robotState.red - robotState.blue > 100 && robotState.red - robotState.green > 100) {
-//                Log.i("color", "red")
-//                state = State.OUTTAKE
-//            }
-//        }
+        Log.i("intake", state.toString())
 
         when (state) {
             State.OFF -> {
@@ -80,12 +102,12 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 }
             }
             State.ON -> {
-                val distance = hw.color.getDistance(DistanceUnit.CM)
+                val chokeDistance = hw.color.getDistance(DistanceUnit.CM)
                 if (justTransitioned) {
                     hw.pollenBallStop.position = POLLEN_STOP
                     hw.setIntakePower(INTAKE_POWER)
                 }
-                if(distance < DISTANCE_THRESHOLD) {
+                if(chokeDistance < DISTANCE_THRESHOLD) {
                    if (conditionContiniousStartTimeNs == 0L){
                        conditionContiniousStartTimeNs = System.nanoTime()
                    } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.75){
@@ -95,7 +117,6 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                     conditionContiniousStartTimeNs = 0L
                 }
 
-                Log.i("color", hw.color.getDistance(DistanceUnit.CM).toString())
                 if (gamepadState.rb1){
                     state = State.OFF
                 }
@@ -107,7 +128,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 if (justTransitioned) {
                     hw.setIntakePower(OUTTAKE_POWER)
                 }
-                if (getElapsedSec(stateStartTimeNs) > 0.15){
+                if (getElapsedSec(stateStartTimeNs) > 0.1){
                     state = State.OFF
                 }
             }

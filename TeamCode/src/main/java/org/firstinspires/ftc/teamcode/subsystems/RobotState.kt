@@ -59,10 +59,6 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
     var isNotEmpty = true
     var onlySeesOtherColor = false
 
-    var red = 0
-    var blue = 0
-    var green = 0
-
 
     fun init(ppStartPose: RobotPose){
 //        hw.pinpoint.resetPosAndIMU()
@@ -100,7 +96,6 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
         ppThetaDeg = ppPose.getHeading(AngleUnit.DEGREES)
         ppRobotPose = RobotPose(ppX, ppY, ppThetaRad)
 
-
         velXM = hw.pinpoint.getVelX(DistanceUnit.METER)
         velYM = hw.pinpoint.getVelY(DistanceUnit.METER)
 
@@ -109,10 +104,6 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
         velInch = hypot(velXInch, velYInch)
 
         angVelRad = hw.pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.RADIANS)
-
-        red = hw.color.red()
-        blue = hw.color.blue()
-        green = hw.color.green()
 
         currentDetections = aprilTag.getDetections()
 
@@ -139,7 +130,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                     val B = cameraAngle + A;
                     val H = hypot(z,y)
                     var f = cos(B) * H
-                    val up = tan(B) * H
+                    val up = tan(B) * f
 
                     Log.i("apriltagF", f.toString())
                     Log.i("apriltagX", x.toString())
