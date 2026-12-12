@@ -39,6 +39,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
     var autoAngleDeg = 0.0
 
+    var EXTRA = 0.0
+
     fun setHardcode(vel: Double) {
         constantVel = vel
     }
@@ -71,7 +73,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //        var velShooter = (92.23 * velMps) + 283.4 //11-21
 //        var velShooter = (91.23 * velMps) + 271.4
         //92.23
-        var velShooter = 3.098 * horizontalDistance + 738.47063
+        var velShooter = 3.098 * horizontalDistance + 738.47063 + EXTRA
 //        if (abs(bottom) < 0.001){
 //            velShooter = 800.0
 //        }

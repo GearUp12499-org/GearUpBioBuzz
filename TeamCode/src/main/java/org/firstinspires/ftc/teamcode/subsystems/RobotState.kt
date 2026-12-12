@@ -60,7 +60,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
     var onlySeesOtherColor = false
 
 
-    fun init(ppStartPose: RobotPose){
+    fun init(ppStartPose: RobotPose){ //DO NOT CALL IN TELEOP
 //        hw.pinpoint.resetPosAndIMU()
         hw.pinpoint.position = ppStartPose.asPose2D
         val ppPose = hw.pinpoint.position
@@ -72,6 +72,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
         cameraX = ppX
         cameraY = ppY
+
         hw.pollenTurretEncoder.reset()
     }
 

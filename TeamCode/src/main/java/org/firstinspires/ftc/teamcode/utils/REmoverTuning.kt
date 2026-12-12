@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.REmoverImpl
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
+import kotlin.math.PI
 
 @TeleOp
 class REmoverTuning: LinearOpMode() {
@@ -35,32 +36,34 @@ class REmoverTuning: LinearOpMode() {
         var wasY = false
 
         while (opModeIsActive()) {
+
+            val start = System.nanoTime()
             if (gamepadState.lt1) {
-                REmoverImpl.SKP += 0.001
+                REmoverImpl.WKP += 0.001
             }
             if (gamepadState.rt1) {
-                REmoverImpl.SKP -= 0.001
+                REmoverImpl.WKP -= 0.001
             }
 
             if (gamepadState.lb1) {
-                REmoverImpl.SKD += 0.001
+                REmoverImpl.WKD += 0.001
             }
             if (gamepadState.rb1) {
-                REmoverImpl.SKD -= 0.001
+                REmoverImpl.WKD -= 0.001
             }
 
             if (gamepadState.a1) {
-                REmoverImpl.SKI += 0.0001
+                REmoverImpl.WKI += 0.0001
             }
             if (gamepadState.b1) {
-                REmoverImpl.SKI -= 0.0001
+                REmoverImpl.WKI -= 0.0001
             }
 
             if (gamepadState.start1) {
                 driveMachine.state = DriveMachine.State.PID2POINT
                 driveMachine.removerImpl.init(
                     robotState.ppRobotPose,
-                    RobotPose(0.0,24.0,0.0),
+                    RobotPose(0.0,0.0, PI),
                 )
             }
 
@@ -76,13 +79,17 @@ class REmoverTuning: LinearOpMode() {
             robotState.update()
             driveMachine.update(robotState, gamepadState)
 
-            telemetry.addData("FKP", REmoverImpl.SKP)
-            telemetry.addData("FKD", REmoverImpl.SKD)
-            telemetry.addData("FKI", REmoverImpl.SKI)
+            telemetry.addData("FKP", REmoverImpl.WKP)
+            telemetry.addData("FKD", REmoverImpl.WKD)
+            telemetry.addData("FKI", REmoverImpl.WKI)
             telemetry.addData("x", robotState.ppX)
             telemetry.addData("y", robotState.ppY)
             telemetry.addData("theta", robotState.ppThetaRad)
             telemetry.update()
+
+            while ((System.nanoTime()-start)/1e9 < 0.055){
+                sleep(1)
+            }
         }
     }
 }

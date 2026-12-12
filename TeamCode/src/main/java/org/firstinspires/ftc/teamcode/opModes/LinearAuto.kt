@@ -32,9 +32,11 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         SHOOT,
         DRIVE_TO_DRIVER_FLOWER,
         PICKUP_DRIVER_FLOWER,
+        OUT_OTHER_FLOWER,
         DRIVE_TO_OTHER_FLOWER,
         PICKUP_OTHER_FLOWER,
         WAYPOINT_OUT_OTHER_FLOWER,
+        DRIVE_INTO_OTHER_FLOWER,
         DRIVE_TO_GARDEN,
         PICKUP_GARDEN,
         HIVE_WAYPOINT_1,
@@ -54,7 +56,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         State.SHOOT,
         State.DRIVE_TO_GARDEN,
         State.PICKUP_GARDEN,
-        State.DRIVE_TO_DRIVER_FLOWER,
+        State.DRIVE_TO_SCAN_POS,
         State.SCAN_HIVE,
         State.DRIVE_TO_SCORE,
         State.SCAN_HIVE,
@@ -265,7 +267,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                             driveMachine.removerImpl.init(
                                 robotState.ppRobotPose,
                                 poseSet.OTHER_FLOWER_PRESCORE,
-                                stopCond = StopConditions.Waypoint
+                                stopCond = StopConditions.Roughly
                             )
                         } else{
                             driveMachine.removerImpl.init(
@@ -275,7 +277,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                             )
                         }
                     }
-                    if (distance(poseSet.OTHER_FLOWER_PRESCORE) < 20.0){
+                    if (distance(poseSet.OTHER_FLOWER_PRESCORE) < 10.0){
                         rampMachine.state = RampMachine.State.FLOWER_INTAKE
                     }
                     if (driveMachine.removerImpl.finished){
@@ -291,7 +293,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                             robotState.ppRobotPose,
                             poseSet.OTHER_FLOWER_INTAKE
                         )
-                        aimingMachine.autoAngleDeg = 10.0
+                        aimingMachine.autoAngleDeg = 20.0
                     }
                     if (intakeShootMachine.state == IntakeShootMachine.State.OFF || getElapsedSec(stateStartTimeNs) > 3.0) {
                         nextState()
@@ -442,8 +444,13 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                             }
                         }
                             Log.i("auto", "flipped")
-                        state = State.DRIVE_TO_SCORE
-                        robotState.liveUpdate = false
+                        if (!robotState.rightHive && distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0 ){
+                            nextState()
+                            robotState.liveUpdate = false
+                        } else {
+                            state = State.DRIVE_TO_SCORE
+                            robotState.liveUpdate = false
+                        }
                     }
                     }
 
@@ -507,8 +514,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                     if (justTransitioned) {
                         driveMachine.removerImpl.init(
                             robotState.ppRobotPose,
-                            poseSet.GARDEN_LOOK,
-                            stopCond = StopConditions.Roughly
+                            poseSet.DRIVER_FLOWER_PRESCORE,
+                            stopCond = StopConditions.Waypoint
                         )
                     }
                     if (driveMachine.removerImpl.finished){
@@ -528,6 +535,38 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                     }
                     if (driveMachine.removerImpl.finished){
                         state = autoSequence[autoSequence.size -1]
+                    }
+                    if (getElapsedSec(stateStartTimeNs) > 0.5){
+                        rampMachine.state = RampMachine.State.UP
+                    }
+                }
+                State.OUT_OTHER_FLOWER -> {
+                    if (justTransitioned) {
+                        rampMachine.state = RampMachine.State.UP
+                        driveMachine.removerImpl.init(
+                            robotState.ppRobotPose,
+                            poseSet.OTHER_FLOWER_PRESCORE,
+                            stopCond = StopConditions.Waypoint
+                        )
+                    }
+                    if (driveMachine.removerImpl.finished){
+                        nextState()
+                    }
+                }
+                State.DRIVE_INTO_OTHER_FLOWER -> {
+                    if (justTransitioned) {
+                        robotState.liveUpdate = true
+
+                        intakeShootMachine.state = IntakeShootMachine.State.ON
+                        aimingMachine.autoAngleDeg = 20.0
+                        driveMachine.removerImpl.init(
+                            robotState.ppRobotPose,
+                            poseSet.OTHER_FLOWER_INTAKE,
+                            stopCond = StopConditions.Waypoint
+                        )
+                    }
+                    if (driveMachine.removerImpl.finished){
+                        nextState()
                     }
                 }
 

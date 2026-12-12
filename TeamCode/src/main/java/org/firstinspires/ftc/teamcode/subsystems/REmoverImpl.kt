@@ -22,14 +22,14 @@ class REmoverImpl {
     companion object{
         var FKP: Double = 0.1 //0.1
         var FKD: Double = 0.01 //0.01
-        var FKI: Double = 0.0 // 0.0
+        var FKI: Double = 0.0005 // 0.0
 
         //0.4, 0.07, 0.00001
         var SKP: Double = 0.1// 0.075
         var SKD: Double = 0.01// 0.005
         var SKI: Double = 0.0 // 0.0
 
-        var WKP: Double = 0.08 // 0.4
+        var WKP: Double = 0.09 // 0.4
         var WKD: Double = 0.007 //0.005
         var WKI: Double = 0.0
 

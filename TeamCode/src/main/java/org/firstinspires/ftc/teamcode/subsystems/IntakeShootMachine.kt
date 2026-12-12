@@ -45,9 +45,9 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
 
     fun update(robotState: RobotState, gamepadState: GamepadState){
 
-        val chokeRed = hw.color.red()
-        val chokeBlue = hw.color.blue()
-        val chokeGreen = hw.color.green()
+//        val chokeRed = hw.color.red()
+//        val chokeBlue = hw.color.blue()
+//        val chokeGreen = hw.color.green()
 
         val wedgeRed = hw.wedgeColor.red()
         val wedgeBlue = hw.wedgeColor.blue()
@@ -55,16 +55,16 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
 
         if (state != State.SHOOT || state != State.PRE_SHOOT){
 
-            if(chokeRed < 400) {
-                if (chokeBlue - chokeGreen > 20 && chokeBlue - chokeRed > 20) {
-                    Log.i("color", "blue with $chokeRed, $chokeGreen, $chokeBlue")
-                    state = State.OUTTAKE
-                }
-                else if (chokeRed - chokeBlue > 20 && chokeRed - chokeGreen > 20) {
-                    Log.i("color", "red with $chokeRed, $chokeGreen, $chokeBlue")
-                    state = State.OUTTAKE
-                }
-            }
+//            if(chokeRed < 400) {
+//                if (chokeBlue - chokeGreen > 20 && chokeBlue - chokeRed > 20) {
+//                    Log.i("color", "blue with $chokeRed, $chokeGreen, $chokeBlue")
+//                    state = State.OUTTAKE
+//                }
+//                else if (chokeRed - chokeBlue > 20 && chokeRed - chokeGreen > 20) {
+//                    Log.i("color", "red with $chokeRed, $chokeGreen, $chokeBlue")
+//                    state = State.OUTTAKE
+//                }
+//            }
 
             if (wedgeRed < 170){
                 if (wedgeBlue - wedgeGreen > 20 && wedgeBlue - wedgeRed > 20) {
@@ -110,7 +110,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 if(chokeDistance < DISTANCE_THRESHOLD) {
                    if (conditionContiniousStartTimeNs == 0L){
                        conditionContiniousStartTimeNs = System.nanoTime()
-                   } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.75){
+                   } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.6){
                        state = State.OFF
                    }
                 } else {
@@ -141,7 +141,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
                 if(abs(hw.pollenShooter.velocity - AUTO_SHOOT_SPEED) < 40.0 && isAuto) {
                     if (conditionContiniousStartTimeNs == 0L){
                         conditionContiniousStartTimeNs = System.nanoTime()
-                    } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.4){
+                    } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.6){
                         Log.i("shoot", "continuous done was continuous")
                         isAuto = false
                         state = State.SHOOT

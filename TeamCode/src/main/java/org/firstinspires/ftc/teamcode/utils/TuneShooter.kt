@@ -32,6 +32,7 @@ class TuneShooter: LinearOpMode() {
         val gamepadState = GamepadState(gamepad1, gamepad2)
 
         while (opModeIsActive()) {
+            val start = System.nanoTime()
             if (gamepadState.lb1) {
                 ShooterImpl.KP += 0.001
             }
@@ -63,6 +64,10 @@ class TuneShooter: LinearOpMode() {
             telemetry.update()
 
             gamepadState.update()
+
+            if ((System.nanoTime()-start)/1e9 < 0.055){
+                sleep(1)
+            }
         }
     }
 }

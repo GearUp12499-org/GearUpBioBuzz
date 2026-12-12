@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.Po
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.RobotState
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.TurretImplPID
+import kotlin.concurrent.thread
 
 @TeleOp
 class TurretTest: LinearOpMode() {
@@ -32,11 +33,13 @@ class TurretTest: LinearOpMode() {
 
         while (opModeIsActive()){
 
+            val start = System.nanoTime()
+
             if (gamepadState.rt1) {
-                target += 180.0
+                target += 90.0
             }
             else if (gamepadState.lt1) {
-                target -= 180.0
+                target -= 90.0
             }
 
             if (gamepadState.rb1){
@@ -74,6 +77,12 @@ class TurretTest: LinearOpMode() {
             robotState.update()
             turretImplPID.update(target)
             gamepadState.update()
+
+            while ((System.nanoTime()-start)/1e9 < 0.055){
+                sleep(1)
+            }
+
+
         }
     }
 }

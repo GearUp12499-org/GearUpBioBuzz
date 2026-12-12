@@ -56,7 +56,13 @@ class GamepadState(private val gp1: Gamepad, private val gp2: Gamepad) {
     var a2 = false
     var wasA2 = false
 
+    //artificially increase shooting speed
+    var dpadUp2 = false
+    var wasdpadUp2 = false
 
+    //artificially decrease shooting speed
+    var dpadDown2 = false
+    var wasdpadDown2 = false
 
     fun update() {
         jx1 = gp1.left_stick_x.toDouble()
@@ -95,5 +101,11 @@ class GamepadState(private val gp1: Gamepad, private val gp2: Gamepad) {
 
         a2 = gp2.a && !wasA2
         wasA2 = gp2.a
+
+        dpadUp2 = gp2.dpad_up && !wasdpadUp2
+        wasdpadUp2 = gp2.dpad_up
+
+        dpadDown2 = gp2.dpad_down && !wasdpadDown2
+        wasdpadDown2 = gp2.dpad_down
     }
 }

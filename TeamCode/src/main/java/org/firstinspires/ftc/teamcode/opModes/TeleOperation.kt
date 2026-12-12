@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.opModes
 
+import android.util.Log
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap.*
 import org.firstinspires.ftc.teamcode.ShooterImpl
@@ -31,6 +33,7 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
 
         if (StaticStore.duration() > 30.seconds) {
             hw.pinpoint.resetPosAndIMU()
+            hw.pollenTurretEncoder.reset()
         }
 
         waitForStart()
@@ -41,6 +44,8 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
         aimingMachine.init()
         robotState.liveUpdate = true
         while (opModeIsActive()) {
+
+            val start = System.nanoTime()
 
             robotState.update()
             gamepadState.update()
@@ -62,12 +67,22 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
                 robotState.update()
             }
 
+            if (gamepadState.dpadUp2){
+                aimingMachine.EXTRA += 20
+            }
+            if (gamepadState.dpadDown2){
+                aimingMachine.EXTRA -= 20
+            }
+
             telemetry.addData("aimingMode", aimingMachine.state)
             telemetry.addData("rightHive", robotState.rightHive)
             telemetry.addLine("XYA: (%.2f %.2f)".format(robotState.ppX, robotState.ppY, robotState.ppThetaDeg))
             telemetry.addData("vel", hw.pollenShooter.velocity)
             telemetry.addData("power", hw.pollenShooter.power)
+            telemetry.addData("EXTRA", aimingMachine.EXTRA)
             telemetry.update()
+
+            Log.i("loopTime", ((System.nanoTime()-start)/1e9).toString())
         }
 
         StaticStore.mark()

@@ -17,7 +17,7 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
 //
 //        private const val maxVelocity = 1820.0
 
-        private const val KF = 0.0082
+        private const val KF = 0.0080
         var KP = 0.004
         var KD = 0.002
         var KI = 0.0
@@ -80,7 +80,7 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
 //            hw.pollenShooter.power = 1.0
 //        }
 
-        if (error > hw.PUSH_THRESHOLD) {
+        if (error >= hw.PUSH_THRESHOLD) {
             hw.pollenShooter.power = 1.0
         }
         else {
@@ -90,6 +90,9 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
 
         prevTime = currentTime
         prevError = error
+
+        Log.i("shooter", hw.pollenShooter.power.toString())
+
     }
 
     fun setTarget(vel: Double){

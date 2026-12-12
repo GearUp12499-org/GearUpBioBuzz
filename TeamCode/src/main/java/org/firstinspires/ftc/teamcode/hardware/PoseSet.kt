@@ -43,7 +43,7 @@ class PoseSet(val red: Boolean) {
         private val LEFT_HIVE_AT = RobotPose(20.0, 12.0, 0.0)
 
         private val UNDER_HIVE = RobotPose(24.0, 12.0, 0.0)
-        private val PARK_WAYPOINT = RobotPose(33.0, 48.0, PI/2)
+        private val PARK_WAYPOINT = RobotPose(33.0, 43.0, PI/2)
 
         @JvmField
         val RED = PoseSet(false)
