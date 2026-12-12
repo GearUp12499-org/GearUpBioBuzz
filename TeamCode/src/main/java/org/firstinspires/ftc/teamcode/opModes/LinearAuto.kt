@@ -95,6 +95,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
     var poseSet = PoseSet(isRed)
     open var startPose: RobotPose = poseSet.CLOSE_START
 
+    var parkLeft = false
+
 
     override fun runOpMode() {
 
@@ -132,7 +134,13 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
             telemetry.addData("ppx", robotState.ppX)
             telemetry.addData("ppy", robotState.ppY)
             telemetry.addData("ppa", robotState.ppThetaDeg)
+            val leftRight = if (parkLeft) "left" else "right"
+            telemetry.addLine("parking: $leftRight")
             telemetry.update()
+
+            if(gamepadState.rb1) {
+                parkLeft = !parkLeft
+            }
         }
 
         waitForStart()
@@ -200,6 +208,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                                 poseSet.SCORE_LEFT_B,
                                 stopCond =  StopConditions.Roughly
                             )
+                            aimingMachine.autoAngleDeg = 20.0
                         }
                     }
                     if ((getElapsedSec(stateStartTimeNs) > 0.5) && (rampMachine.state != RampMachine.State.UP)){
@@ -480,6 +489,9 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                         }
                     } else {
                         conditionContiniousStartTimeNs = 0L
+                    }
+                    if(getElapsedSec(stateStartTimeNs) > 10.0) {
+                        nextState()
                     }
                 }
                 State.WAIT_FOR_TIME -> {

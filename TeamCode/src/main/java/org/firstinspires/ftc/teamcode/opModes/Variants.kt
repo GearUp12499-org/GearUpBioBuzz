@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.opModes
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import org.firstinspires.ftc.teamcode.opModes.Partner2Tip
 
 
 @TeleOp
@@ -32,3 +33,9 @@ class RedFusionAuto: FusionAuto(true)
 
 @Autonomous
 class BlueFusionAuto: FusionAuto(false)
+
+@Autonomous
+class RedPartnerAuto: Partner2Tip(true)
+
+@Autonomous
+class BluePartnerAuto: Partner2Tip(false)
