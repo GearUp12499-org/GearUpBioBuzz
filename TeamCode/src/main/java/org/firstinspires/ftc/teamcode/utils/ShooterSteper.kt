@@ -43,6 +43,7 @@ class ShooterSteper : LinearOpMode() {
         intakeShootMachine.init()
 
         while(opModeIsActive()){
+            val start = System.nanoTime()
 
             val target = aimingMachine.getTargetFromPinpoint(robotState.ppRobotPose)
             gamepadState.update()
@@ -92,6 +93,10 @@ class ShooterSteper : LinearOpMode() {
             telemetry.addData("distance", GerthaHardwareMap.distance(robotState, poseSet))
             telemetry.addLine("XYA: (%.2f %.2f %.2f)".format(robotState.ppX, robotState.ppY, robotState.ppThetaDeg))
             telemetry.update()
+
+            if ((System.nanoTime()-start)/1e9 < 0.055){
+                sleep(1)
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap.*
 import org.firstinspires.ftc.teamcode.ShooterImpl
+import org.firstinspires.ftc.teamcode.hardware.RobotPose
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.AimingMachine
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.DriveMachine
@@ -23,6 +24,7 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
 
     override fun runOpMode() {
         hw = GerthaHardwareMap(hardwareMap)
+        val FUDGE = if (isRed) -4 else 4
         val poseSet = PoseSet(isRed)
         val driveMachine = DriveMachine(hw)
         val robotState = RobotState(hw, isRed, poseSet = poseSet)
@@ -36,6 +38,8 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
             hw.pollenTurretEncoder.reset()
         }
 
+        robotState.update()
+
         waitForStart()
 
         driveMachine.init(robotState)
@@ -43,6 +47,11 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
         rampMachine.init()
         aimingMachine.init()
         robotState.liveUpdate = true
+
+        hw.pinpoint.position = RobotPose(robotState.ppX, robotState.ppY + FUDGE, robotState.ppThetaRad).asPose2D
+        while (opModeInInit()){
+            robotState.update()
+        }
         while (opModeIsActive()) {
 
             val start = System.nanoTime()
@@ -63,7 +72,7 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
             }
 
             if (gamepadState.back2) {
-                hw.pinpoint.position = poseSet.CORNER_START.asPose2D
+                hw.pinpoint.position = RobotPose(poseSet.CORNER_START.x, poseSet.CORNER_START.y + FUDGE, poseSet.CORNER_START.a).asPose2D
                 robotState.update()
             }
 
@@ -74,6 +83,13 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
                 aimingMachine.EXTRA -= 20
             }
 
+            if (gamepadState.y2) {
+                hw.pinpoint.position = RobotPose(poseSet.CLOSE_START.x, poseSet.CLOSE_START.y + FUDGE, poseSet.CLOSE_START.a).asPose2D
+
+                robotState.update()
+            }
+
+            telemetry.addData("distance", distance(robotState, poseSet))
             telemetry.addData("aimingMode", aimingMachine.state)
             telemetry.addData("rightHive", robotState.rightHive)
             telemetry.addLine("XYA: (%.2f %.2f)".format(robotState.ppX, robotState.ppY, robotState.ppThetaDeg))

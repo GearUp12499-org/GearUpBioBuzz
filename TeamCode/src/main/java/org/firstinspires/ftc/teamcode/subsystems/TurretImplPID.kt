@@ -14,16 +14,18 @@ class TurretImplPID(private val hw: GerthaHardwareMap) {
 var currentDeg = 0.0
     companion object {
         const val TICKS_PER_DEGREE = 74.959
-        const val CLOCKWISE_DEG_LIMIT = -45.0
-        const val COUNTER_CLOCKWISE_DEG_LIMIT = 180.0
+        const val CLOCKWISE_DEG_LIMIT = -90.0
+        const val COUNTER_CLOCKWISE_DEG_LIMIT = 90.0
         const val SLEW_RATE_LIMITER = 0.1
         const val I_DEG_THRESHOLD = 10.0
 
         const val I_SPEED_LIMIT = 14000
 
-        var kp = 0.011
-        var ki = 0.0006
-        var kd = 0.00021 //divide by 10
+        var kv = 0.071
+
+        var kp = 0.006
+        var ki = 0.0001
+        var kd = 0.00013 //divide by 10
     }
 
     var prevError = 0.0
@@ -65,6 +67,13 @@ var currentDeg = 0.0
         val i = ki * I_sum
 
         var power = p + i - d
+
+        if (errorDeg > 0) {
+            power += kv
+        }
+        else {
+            power -= kv
+        }
 
 
         power = when {

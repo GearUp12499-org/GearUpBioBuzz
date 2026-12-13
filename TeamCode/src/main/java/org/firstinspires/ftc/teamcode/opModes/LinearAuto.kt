@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.StopCondition
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.StopConditions
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.utils.StaticStore
+import kotlin.math.abs
 import kotlin.math.hypot
 
 abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
@@ -41,8 +42,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         PICKUP_GARDEN,
         HIVE_WAYPOINT_1,
         HIVE_WAYPOINT_2,
-        PARK_RIGHT,
-        PARK_LEFT,
+        UNDER_WAYPOINT,
+        PARK,
         WAIT_FOR_RIGHT_TIP,
         WAIT_FOR_LEFT_TIP,
         WAIT_FOR_TIME,
@@ -59,7 +60,6 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         State.DRIVE_TO_SCAN_POS,
         State.SCAN_HIVE,
         State.DRIVE_TO_SCORE,
-        State.SCAN_HIVE,
         State.SHOOT,
         State.DRIVE_TO_OTHER_FLOWER,
         State.PICKUP_OTHER_FLOWER,
@@ -72,7 +72,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         State.SCAN_HIVE,
         State.SHOOT,
         State.PREPARK,
-        State.PARK_LEFT
+        State.PARK
     )
 
     private var currentIndex = 0
@@ -131,16 +131,18 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
         //remover roll to starting pose
         while(opModeInInit()){
             robotState.update()
+            val leftRight = if (parkLeft) "left" else "right"
+            telemetry.addLine("parking: $leftRight")
             telemetry.addData("ppx", robotState.ppX)
             telemetry.addData("ppy", robotState.ppY)
             telemetry.addData("ppa", robotState.ppThetaDeg)
-            val leftRight = if (parkLeft) "left" else "right"
-            telemetry.addLine("parking: $leftRight")
             telemetry.update()
+            gamepadState.update()
 
             if(gamepadState.rb1) {
                 parkLeft = !parkLeft
             }
+
         }
 
         waitForStart()
@@ -161,7 +163,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
         while (opModeIsActive()) {
 
-            if (getElapsedSec(autoStartTimeNs) >= 27.0 && !parking && state != State.DONE){
+            if (getElapsedSec(autoStartTimeNs) >= 26.0 && !parking && state != State.DONE){
                 state = State.PREPARK
                 currentIndex = autoSequence.size -2
                 parking = true
@@ -185,30 +187,49 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 State.DRIVE_TO_SCORE -> {
 //                    robotState.liveUpdate = true
                     if (justTransitioned){
-                        if (robotState.rightHive){
+                        if (abs(robotState.ppY - poseSet.SCORE_RIGHT_B.y) < 10.0) {
+                            Log.i("DRIVINGTOSCORE", "drove under")
+                            val scoringPose = if (robotState.rightHive) poseSet.SCORE_RIGHT_B else poseSet.SCORE_LEFT_B
                             if (distance(poseSet.SCORE_RIGHT_B) > 80.0) {
-                                state = State.HIVE_WAYPOINT_1
+                                aimingMachine.autoAngleDeg = 0.0
+                                state = State.UNDER_WAYPOINT
                                 continue
                             }
-                            Log.i("driveToScore", "driving to right side when hive " + robotState.rightHive.toString())
                             driveMachine.removerImpl.init(
                                 robotState.ppRobotPose,
-                                poseSet.SCORE_RIGHT_B,
-                                stopCond = StopConditions.Roughly
+                                scoringPose,
+                                stopCond = StopConditions.Roughly,
+                                farStrafe = true,
+                                rotateBack = true
                             )
                         }
                         else {
-                            if(distance(poseSet.SCORE_LEFT_B) > 80.0) {
-                                state = State.HIVE_WAYPOINT_1
-                                continue
+                            if (robotState.rightHive){
+                                Log.i("DRIVINGTOSCORE", "drove around")
+                                if (distance(poseSet.SCORE_RIGHT_B) > 80.0) {
+                                    state = State.HIVE_WAYPOINT_1
+                                    continue
+                                }
+                                Log.i("driveToScore", "driving to right side when hive " + robotState.rightHive.toString())
+                                driveMachine.removerImpl.init(
+                                    robotState.ppRobotPose,
+                                    poseSet.SCORE_RIGHT_B,
+                                    stopCond = StopConditions.Roughly
+                                )
                             }
-                            Log.i("driveToScore", "driving to left side when hive " + robotState.rightHive.toString())
-                            driveMachine.removerImpl.init(
-                                robotState.ppRobotPose,
-                                poseSet.SCORE_LEFT_B,
-                                stopCond =  StopConditions.Roughly
-                            )
-                            aimingMachine.autoAngleDeg = 20.0
+                            else {
+                                if(distance(poseSet.SCORE_LEFT_B) > 80.0) {
+                                    state = State.HIVE_WAYPOINT_1
+                                    continue
+                                }
+                                Log.i("driveToScore", "driving to left side when hive " + robotState.rightHive.toString())
+                                driveMachine.removerImpl.init(
+                                    robotState.ppRobotPose,
+                                    poseSet.SCORE_LEFT_B,
+                                    stopCond =  StopConditions.Roughly
+                                )
+                                aimingMachine.autoAngleDeg = 15.0
+                            }
                         }
                     }
                     if ((getElapsedSec(stateStartTimeNs) > 0.5) && (rampMachine.state != RampMachine.State.UP)){
@@ -404,25 +425,41 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
                     }
                 }
-                State.PARK_RIGHT -> {
+                State.UNDER_WAYPOINT -> {
                     if (justTransitioned) {
                         rampMachine.state = RampMachine.State.UP
                         driveMachine.removerImpl.init(
                             robotState.ppRobotPose,
-                            poseSet.PARK_RIGHT
+                            poseSet.UNDER_WAYPOINT,
+                            stopCond = StopConditions.Waypoint
                         )
                     }
+
                     if (driveMachine.removerImpl.finished){
-                        state = State.DONE
+                        if (autoSequence[currentIndex] == State.SCAN_HIVE){
+                            state = State.DRIVE_TO_SCORE
+                        } else {
+                            state = autoSequence[currentIndex]
+                        }
+
                     }
                 }
-                State.PARK_LEFT -> {
+                State.PARK -> {
                     if (justTransitioned) {
                         rampMachine.state = RampMachine.State.UP
-                        driveMachine.removerImpl.init(
-                            robotState.ppRobotPose,
-                            poseSet.PARK_LEFT
-                        )
+                        if(parkLeft){
+                            driveMachine.removerImpl.init(
+                                robotState.ppRobotPose,
+                                poseSet.PARK_LEFT
+                            )
+                        }
+                        else {
+                            driveMachine.removerImpl.init(
+                                robotState.ppRobotPose,
+                                poseSet.PARK_RIGHT
+                            )
+                        }
+
                     }
                     if (driveMachine.removerImpl.finished){
                         state = State.DONE
@@ -448,12 +485,16 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                         if (emptyLoops >=2 ){
                             if (distance(poseSet.GARDEN_LOOK) < 5.0 || distance(poseSet.DRIVER_FLOWER_INTAKE) < 5.0) {
                                 robotState.rightHive = false
-                            } else {
+                            } else if (distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0) {
+                                robotState.rightHive = true
+                            }
+                            else
+                            {
                                 robotState.rightHive = !robotState.rightHive
                             }
                         }
                             Log.i("auto", "flipped")
-                        if (!robotState.rightHive && distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0 ){
+                        if (!robotState.rightHive && distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0){
                             nextState()
                             robotState.liveUpdate = false
                         } else {
@@ -536,14 +577,23 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 }
                 State.PREPARK -> {
                     if (justTransitioned){
-                        if (distance(poseSet.PARK_WAYPOINT) > 60.0){
+                        if (distance(poseSet.PARK_WAYPOINT_LEFT) > 60.0){
                             state = State.HIVE_WAYPOINT_1
                         }
-                        driveMachine.removerImpl.init(
-                            robotState.ppRobotPose,
-                            poseSet.PARK_WAYPOINT,
-                            stopCond = StopConditions.Waypoint
-                        )
+                        if(parkLeft){
+                            driveMachine.removerImpl.init(
+                                robotState.ppRobotPose,
+                                poseSet.PARK_WAYPOINT_LEFT,
+                                stopCond = StopConditions.Waypoint
+                            )
+                        }else{
+                            driveMachine.removerImpl.init(
+                                robotState.ppRobotPose,
+                                poseSet.PARK_WAYPOINT_RIGHT,
+                                stopCond = StopConditions.Waypoint
+                            )
+                        }
+
                     }
                     if (driveMachine.removerImpl.finished){
                         state = autoSequence[autoSequence.size -1]

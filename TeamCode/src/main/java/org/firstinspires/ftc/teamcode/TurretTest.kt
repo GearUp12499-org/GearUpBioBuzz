@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.robot.Robot
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
+import org.firstinspires.ftc.teamcode.ShooterImpl
 import org.firstinspires.ftc.teamcode.hardware.RobotPose
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
 import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.GamepadState
@@ -23,6 +24,7 @@ class TurretTest: LinearOpMode() {
         val poseSet = PoseSet(true)
         val robotState = RobotState(hw, poseSet = poseSet)
         val turretImplPID = TurretImplPID(hw)
+        val shooterImpl = ShooterImpl(hw)
         val gamepadState = GamepadState(gamepad1, gamepad2)
 
         var target = 0.0
@@ -31,9 +33,12 @@ class TurretTest: LinearOpMode() {
 
         waitForStart()
 
-        while (opModeIsActive()){
+        shooterImpl.setTarget(800.0)
 
+        while (opModeIsActive()){
             val start = System.nanoTime()
+
+            shooterImpl.tickShooter()
 
             if (gamepadState.rt1) {
                 target += 90.0
@@ -63,7 +68,15 @@ class TurretTest: LinearOpMode() {
                 TurretImplPID.kd -= 0.00001
             }
 
+            if(gamepadState.a2) {
+                TurretImplPID.kv += 0.001
+            }
+            else if (gamepadState.b2) {
+                TurretImplPID.kv -= 0.001
+            }
+
             val currentTicks = hw.pollenTurretEncoder.getCurrentPosition()
+            telemetry.addData("kv", TurretImplPID.kv)
             telemetry.addData("kp", TurretImplPID.kp)
             telemetry.addData("ki", TurretImplPID.ki)
             telemetry.addData("kd", TurretImplPID.kd*10)

@@ -64,6 +64,9 @@ class GamepadState(private val gp1: Gamepad, private val gp2: Gamepad) {
     var dpadDown2 = false
     var wasdpadDown2 = false
 
+    var y2 = false
+    var wasy2 = false
+
     fun update() {
         jx1 = gp1.left_stick_x.toDouble()
         jy1 = -gp1.left_stick_y.toDouble()
@@ -107,5 +110,8 @@ class GamepadState(private val gp1: Gamepad, private val gp2: Gamepad) {
 
         dpadDown2 = gp2.dpad_down && !wasdpadDown2
         wasdpadDown2 = gp2.dpad_down
+
+        y2 = gp2.y && !wasy2
+        wasy2 = gp2.y
     }
 }

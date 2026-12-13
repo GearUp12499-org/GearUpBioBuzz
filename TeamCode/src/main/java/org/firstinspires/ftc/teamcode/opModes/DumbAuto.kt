@@ -10,7 +10,7 @@ abstract class DumbAuto(isRed: Boolean): LinearAuto(isRed) {
         State.WAIT_FOR_TIME,
         State.DRIVE_TO_LEFT_SCORE,
         State.PREPARK,
-        State.PARK_RIGHT
+        State.PARK
 //        State.PREPARK,
 ////        State.PARK_LEFT
 //        State.WAIT_FOR_LEFT_TIP,

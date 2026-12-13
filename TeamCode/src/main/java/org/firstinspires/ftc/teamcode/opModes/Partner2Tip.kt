@@ -11,6 +11,7 @@ abstract class Partner2Tip(isRed: Boolean) : LinearAuto(isRed) {
         State.SHOOT,
         State.DRIVE_TO_OTHER_FLOWER,
         State.PICKUP_OTHER_FLOWER,
+        State.SCAN_HIVE,
         State.SHOOT,
 //        State.DRIVE_TO_DRIVER_FLOWER,
 //        State.PICKUP_DRIVER_FLOWER,
@@ -24,7 +25,7 @@ abstract class Partner2Tip(isRed: Boolean) : LinearAuto(isRed) {
 //        State.DRIVE_TO_SCORE,
 //        State.SHOOT,
         State.PREPARK,
-        State.PARK_RIGHT
+        State.PARK
     )
 
     override var startPose = poseSet.CORNER_START

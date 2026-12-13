@@ -2,6 +2,10 @@ package org.firstinspires.ftc.teamcode;
 
 import static java.lang.Math.PI;
 import static java.lang.Math.abs;
+import static java.lang.Math.cos;
+import static java.lang.Math.sin;
+
+import android.util.Log;
 
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -131,11 +135,14 @@ public class GerthaHardwareMap extends HardwareMapper {
     }
 
     public static double distance(RobotState robotState, PoseSet poseSet) {
+        double turretX = -1.4 * cos(robotState.getPpThetaRad()) + (-3.5) * sin(robotState.getPpThetaRad()) + robotState.getPpX();
+        double turretY = -1.4 * sin(robotState.getPpThetaRad()) - -3.5 * cos(robotState.getPpThetaRad()) + robotState.getPpY();
+
         if (!robotState.getRightHive()){
-            return Math.hypot((poseSet.getLEFT_HIVE_AT().x  - robotState.getPpX()), (poseSet.getLEFT_HIVE_AT().y - robotState.getPpY()));
+            return Math.hypot((poseSet.getLEFT_HIVE_AT().x  - turretX), (poseSet.getLEFT_HIVE_AT().y - turretY));
         }
         else {
-            return Math.hypot((poseSet.getRIGHT_HIVE_AT().x  - robotState.getPpX()), (poseSet.getRIGHT_HIVE_AT().y - robotState.getPpY()));
+            return Math.hypot((poseSet.getRIGHT_HIVE_AT().x  - turretX), (poseSet.getRIGHT_HIVE_AT().y - turretY));
         }
     }
 

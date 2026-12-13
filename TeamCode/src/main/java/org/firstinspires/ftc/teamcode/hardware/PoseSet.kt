@@ -26,7 +26,7 @@ class PoseSet(val red: Boolean) {
         private val SCORE_LEFT = RobotPose(57.3, 38.4, PI / 6.0)
         private val SCORE_LEFT_B = RobotPose(58.5, 19.22, 0.0)
         private val SCORE_RIGHT = RobotPose(-57.3, 38.4, 5.0 * PI /6.0)
-        private val SCORE_RIGHT_B = RobotPose(-58.5, 19.22, PI)
+        private val SCORE_RIGHT_B = RobotPose(-57.5, 19.22, PI)
         private val DRIVER_FLOWER_PRESCORE = RobotPose(-21.4, 54.3, PI/2)
         private val DRIVER_FLOWER_INTAKE = RobotPose(-21.4, 65.0, PI/2)
         private val PARK_RIGHT = RobotPose(22.7,60.1,PI/2)
@@ -39,11 +39,14 @@ class PoseSet(val red: Boolean) {
         private val HIVE_WAYPOINT_LEFT = RobotPose(24.0, 45.0, PI)
         private val HIVE_WAYPOINT_RIGHT = RobotPose(-24.0, 45.0, PI)
 
+        private val UNDER_WAYPOINT = RobotPose(0.0, 7.0, PI/2)
+
         private val RIGHT_HIVE_AT = RobotPose(-20.0, 12.0, 0.0)
         private val LEFT_HIVE_AT = RobotPose(20.0, 12.0, 0.0)
 
         private val UNDER_HIVE = RobotPose(24.0, 12.0, 0.0)
-        private val PARK_WAYPOINT = RobotPose(33.0, 43.0, PI/2)
+        private val PARK_WAYPOINT_LEFT = RobotPose(49.3, 40.0, PI/2)
+        private val PARK_WAYPOINT_RIGHT = RobotPose(22.7, 40.0, PI/2)
 
         @JvmField
         val RED = PoseSet(false)
@@ -88,6 +91,9 @@ class PoseSet(val red: Boolean) {
     val HIVE_WAYPOINT_LEFT = Companion.HIVE_WAYPOINT_LEFT.bind
     @JvmField
     val HIVE_WAYPOINT_RIGHT = Companion.HIVE_WAYPOINT_RIGHT.bind
+
+    @JvmField
+    val UNDER_WAYPOINT = Companion.UNDER_WAYPOINT.bind
     @JvmField
     val RIGHT_HIVE_AT = Companion.RIGHT_HIVE_AT.bind
     @JvmField
@@ -95,7 +101,10 @@ class PoseSet(val red: Boolean) {
     @JvmField
     val UNDER_HIVE = Companion.UNDER_HIVE.bind
     @JvmField
-    val PARK_WAYPOINT = Companion.PARK_WAYPOINT.bind
+    val PARK_WAYPOINT_LEFT = Companion.PARK_WAYPOINT_LEFT.bind
+
+    @JvmField
+    val PARK_WAYPOINT_RIGHT = Companion.PARK_WAYPOINT_RIGHT.bind
 
     fun getLEFT_HIVE_AT(): RobotPose {
         return LEFT_HIVE_AT

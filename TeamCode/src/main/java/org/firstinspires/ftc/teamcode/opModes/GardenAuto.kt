@@ -20,7 +20,7 @@ abstract class GardenAuto(isRed: Boolean): LinearAuto(isRed) {
         State.DRIVE_TO_SCORE,
         State.SCAN_HIVE,
         State.SHOOT,
-        State.PARK_RIGHT
+        State.PARK
     )
 
 }
