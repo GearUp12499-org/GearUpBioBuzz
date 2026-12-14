@@ -187,7 +187,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 State.DRIVE_TO_SCORE -> {
 //                    robotState.liveUpdate = true
                     if (justTransitioned){
-                        if (abs(robotState.ppY - poseSet.SCORE_RIGHT_B.y) < 10.0) {
+                        if (abs(robotState.ppY - (poseSet.SCORE_RIGHT_B.y - 7.22)) < 10.0) {
                             Log.i("DRIVINGTOSCORE", "drove under")
                             val scoringPose = if (robotState.rightHive) poseSet.SCORE_RIGHT_B else poseSet.SCORE_LEFT_B
                             if (distance(poseSet.SCORE_RIGHT_B) > 80.0) {
@@ -228,7 +228,9 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                                     poseSet.SCORE_LEFT_B,
                                     stopCond =  StopConditions.Roughly
                                 )
-                                aimingMachine.autoAngleDeg = 15.0
+                                aimingMachine.autoAngleDeg = 10.0
+//                                aimingMachine.setHardcode(840.0)
+
                             }
                         }
                     }
@@ -247,6 +249,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                     if (intakeShootMachine.state == IntakeShootMachine.State.OFF){
                         aimingMachine.autoAngleDeg = 0.0
                         nextState()
+                        aimingMachine.setHardcode(AUTO_SHOOT_SPEED)
+
                     }
                 }
                 State.DRIVE_TO_DRIVER_FLOWER -> {
@@ -289,6 +293,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 }
                 State.DRIVE_TO_OTHER_FLOWER -> {
                     if (justTransitioned){
+//                        aimingMachine.setHardcode(840.0)
                         if (distance(poseSet.OTHER_FLOWER_PRESCORE) > 80.0) {
                             state = State.HIVE_WAYPOINT_1
                             continue
@@ -316,7 +321,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 }
                 State.PICKUP_OTHER_FLOWER -> {
                     if (justTransitioned){
-                        robotState.liveUpdate = true
+//                        robotState.liveUpdate = true
 
                         intakeShootMachine.state = IntakeShootMachine.State.ON
                         driveMachine.removerImpl.init(
@@ -327,7 +332,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                     }
                     if (intakeShootMachine.state == IntakeShootMachine.State.OFF || getElapsedSec(stateStartTimeNs) > 3.0) {
                         nextState()
-                        robotState.liveUpdate = false
+//                        robotState.liveUpdate = false
                     }
                 }
                 State.WAYPOINT_OUT_OTHER_FLOWER -> {
@@ -431,7 +436,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                         driveMachine.removerImpl.init(
                             robotState.ppRobotPose,
                             poseSet.UNDER_WAYPOINT,
-                            stopCond = StopConditions.Waypoint
+                            stopCond = StopConditions.Waypoint,
                         )
                     }
 
@@ -483,6 +488,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
                     if (totalLoops >= 5) {
                         if (emptyLoops >=2 ){
+                            Log.i("auto", "flipped")
                             if (distance(poseSet.GARDEN_LOOK) < 5.0 || distance(poseSet.DRIVER_FLOWER_INTAKE) < 5.0) {
                                 robotState.rightHive = false
                             } else if (distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0) {
@@ -493,8 +499,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                                 robotState.rightHive = !robotState.rightHive
                             }
                         }
-                            Log.i("auto", "flipped")
-                        if (!robotState.rightHive && distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0){
+                        if (!robotState.rightHive && distance(poseSet.OTHER_FLOWER_INTAKE) < 7.0){
                             nextState()
                             robotState.liveUpdate = false
                         } else {
@@ -629,6 +634,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                     }
                     if (driveMachine.removerImpl.finished){
                         nextState()
+                        robotState.liveUpdate = false
                     }
                 }
 

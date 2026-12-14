@@ -19,7 +19,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
-@Disabled
 @TeleOp(name = "ApriltagIsLookingUp")
 public class  ApriltagIsLookingUp extends LinearOpMode {
 

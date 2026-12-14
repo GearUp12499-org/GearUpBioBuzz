@@ -39,7 +39,7 @@ class PoseSet(val red: Boolean) {
         private val HIVE_WAYPOINT_LEFT = RobotPose(24.0, 45.0, PI)
         private val HIVE_WAYPOINT_RIGHT = RobotPose(-24.0, 45.0, PI)
 
-        private val UNDER_WAYPOINT = RobotPose(0.0, 7.0, PI/2)
+        private val UNDER_WAYPOINT = RobotPose(0.0, 12.0, PI/2)
 
         private val RIGHT_HIVE_AT = RobotPose(-20.0, 12.0, 0.0)
         private val LEFT_HIVE_AT = RobotPose(20.0, 12.0, 0.0)
