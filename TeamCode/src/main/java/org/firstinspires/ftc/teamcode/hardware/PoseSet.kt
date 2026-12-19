@@ -4,14 +4,16 @@ import com.qualcomm.robotcore.robot.Robot
 import org.firstinspires.ftc.teamcode.hardware.RobotPose
 import kotlin.math.PI
 import kotlin.unaryMinus
-
+//This class sets all poses that might be used/are used
 class PoseSet(val red: Boolean) {
 
     private val RobotPose.bind: RobotPose
+        //Because field is symmetric, blue pose is flipped
         get() = if (!red) RobotPose(
             -this.x,
             -this.y,
             this.a + PI,
+            //The question mark tells to ignore if the turret is not relevant
             this.turret?.let { -it }
         ) else this
 
@@ -106,6 +108,7 @@ class PoseSet(val red: Boolean) {
     @JvmField
     val PARK_WAYPOINT_RIGHT = Companion.PARK_WAYPOINT_RIGHT.bind
 
+    //get the position of the hive when up
     fun getLEFT_HIVE_AT(): RobotPose {
         return LEFT_HIVE_AT
     }

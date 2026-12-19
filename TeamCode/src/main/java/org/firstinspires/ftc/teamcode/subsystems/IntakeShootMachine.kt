@@ -12,10 +12,10 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
 
     enum class State {
         OFF,
-        ON,
-        OUTTAKE,
-        PRE_SHOOT,
-        SHOOT
+        ON, //Intake and transfer
+        OUTTAKE, //eject
+        PRE_SHOOT, //Ball stop
+        SHOOT //check for nectar
     }
 
     lateinit var state: State

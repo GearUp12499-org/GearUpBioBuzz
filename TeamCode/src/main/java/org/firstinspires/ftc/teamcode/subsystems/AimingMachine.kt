@@ -16,12 +16,12 @@ import kotlin.math.tan
 class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: PoseSet) {
 
     enum class State {
-        FULL,
-        NO_TURRET,
+        FULL, //4 pollens
+        NO_TURRET, //Sets turret pos. to 0 degrees
 
-        NO_NOTHING,
-        AUTO,
-        TURRET_NO_SHOOTER
+        NO_NOTHING, //Running normally
+        AUTO, //Automatically aim turret
+        TURRET_NO_SHOOTER //Just use default flywheel speed
     }
 
     lateinit var state: State
@@ -39,7 +39,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
     var autoAngleDeg = 0.0
 
-    var EXTRA = 0.0
+    var EXTRA = 0.0 //Driver 2 manual correction for flywheel velocity
 
     fun setHardcode(vel: Double) {
         constantVel = vel
@@ -125,10 +125,12 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
                 shooterImpl.tickShooter()
                 turretImplPID.update(0.0)
 
+                //start button on controller 2 toggles between turret/no turret
                 if (input.start2) {
                     state = State.TURRET_NO_SHOOTER
                 }
             }
+            //Auto aim
             State.AUTO -> {
                 if (justTransitioned) {
 //                    turretImpl.setToZero()
@@ -144,6 +146,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //                    turretImpl.setDegrees(-15.0)
 //                }
             }
+            //constant speed
             State.TURRET_NO_SHOOTER -> {
                 if (justTransitioned){
 

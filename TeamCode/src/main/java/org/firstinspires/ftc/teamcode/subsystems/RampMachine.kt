@@ -8,9 +8,9 @@ import org.firstinspires.ftc.teamcode.GerthaHardwareMap.POLLEN_UP
 class RampMachine(private val hw: GerthaHardwareMap) {
 
     enum class State{
-        BLOCK_NECTAR,
+        BLOCK_NECTAR,//unused
         FLOWER_INTAKE,
-        UP
+        UP //store position
     }
 
     lateinit var state: State

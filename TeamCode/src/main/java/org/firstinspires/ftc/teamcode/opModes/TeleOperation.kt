@@ -66,23 +66,24 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
             if (gamepadState.start1) {
                 hw.pinpoint.setHeading(0.0, AngleUnit.RADIANS);
             }
-
+// either driver can toggle the hive
             if (gamepadState.a2 || gamepadState.a1) {
                 robotState.rightHive = !robotState.rightHive
             }
-
+            //driver 2 can reset the pinpoint to the corner position
             if (gamepadState.back2) {
                 hw.pinpoint.position = RobotPose(poseSet.CORNER_START.x, poseSet.CORNER_START.y + FUDGE, poseSet.CORNER_START.a).asPose2D
                 robotState.update()
             }
-
+            //driver 2 can add to the flywheel velocity
             if (gamepadState.dpadUp2){
                 aimingMachine.EXTRA += 20
             }
+            //driver 2 can subtract from turret velocity
             if (gamepadState.dpadDown2){
                 aimingMachine.EXTRA -= 20
             }
-
+            //driver 2 can reset pinpoint to the close start position
             if (gamepadState.y2) {
                 hw.pinpoint.position = RobotPose(poseSet.CLOSE_START.x, poseSet.CLOSE_START.y + FUDGE, poseSet.CLOSE_START.a).asPose2D
 

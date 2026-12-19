@@ -56,7 +56,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
     var rightHive = true
 
-    var isNotEmpty = true
+    var isNotEmpty = true //records whether any april clusters have been found
     var onlySeesOtherColor = false
 
 
@@ -123,6 +123,8 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                     if(!rightHive && clusterName.lowercase().contains("scoring")) continue
                     if(rightHive && clusterName.lowercase().contains("audience")) continue
                 }
+                //not using tx and range
+                //in the refrence frame of the camera, looking to the mouth of the hive
                 if(cluster.metadata != null && cluster.ftcPose != null){
                     var x = cluster.ftcPose.x;
                     val y = cluster.ftcPose.y
@@ -135,7 +137,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
                     Log.i("apriltagF", f.toString())
                     Log.i("apriltagX", x.toString())
-                    f -= yCameraOffset
+                    f -= yCameraOffset //to the center of the robot
                     x -= xCameraOffset
                     if(isRed){
                         if(rightHive){
@@ -180,10 +182,8 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                     if (inverted) {
                         pitch = -pitch
                     }
-
-
-                    //pitch<0 means that cluster is up
-                    //pitch<0 means that cluster is down
+                    //roll<0 means that cluster is up
+                    //roll<0 means that cluster is down
 
                     if (isRed) {
                         if (clusterName.lowercase().contains("blue")) {
@@ -197,6 +197,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                     }
 
                     count++
+                    //log which side of the hive is up in detections
                     if (clusterName.lowercase().contains("audience")) {
                         if (abs(roll) > 90 && isRed) {
                             Log.i("hive", "a")
@@ -212,6 +213,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                             Log.i("hive", "d")
                             rightHive = false
                         }
+
                     } else if (clusterName.lowercase().contains("scoring")) {
                         if (abs(roll) > 90 && isRed) {
                             Log.i("hive", "d")

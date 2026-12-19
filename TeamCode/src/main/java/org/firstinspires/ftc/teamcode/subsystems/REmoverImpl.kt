@@ -20,6 +20,7 @@ class REmoverImpl {
     var finished = false
 
     companion object{
+        //forward, strafe, and rotate PID values
         var FKP: Double = 0.1 //0.1
         var FKD: Double = 0.01 //0.01
         var FKI: Double = 0.0005 // 0.0
@@ -237,15 +238,17 @@ class REmoverImpl {
         val ps: Double = SKP * s + SKI * sumS - SKD * vS
         val pw: Double = (WKP) * w + WKI * sumW - WKD * vW
 
-
+// compute the overall distance we need to travel to get to where we need to be
         val deltaAll = sqrt((f * f) + (s * s) + (w * w))
 
+        //turn to face the direction of movement, speeding up
         if (farStrafe && (hypot(deltaX, deltaY) < 30.0)) {
             if (rotateBack) {
                 tempTargetAngle = tgta
             }
         }
 
+        //Is this code being used?
         if (abs(deltaAll - prevDeltaAll) > 0.5 || currentTime < 1000) {
             prevDeltaAll = deltaAll
             timeout.reset()

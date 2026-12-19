@@ -11,6 +11,7 @@ import kotlin.times
 
 class DriveMachine(private val hw: GerthaHardwareMap) {
     enum class State {
+        //robot is either being driven(field-centric) or driving to a pose(pid2point)
         FIELD_CENTRIC,
         PID2POINT,
     }
@@ -21,6 +22,7 @@ class DriveMachine(private val hw: GerthaHardwareMap) {
 
     var skew = 0.0
 
+    //skew will record the correction needed for blue
     fun init(robotState: RobotState) {
         if (!robotState.isRed) {
             skew = PI
@@ -33,6 +35,7 @@ class DriveMachine(private val hw: GerthaHardwareMap) {
 
         when (state) {
             State.FIELD_CENTRIC -> {
+                //the 90 degrees is from the start position and orientation of the robot from the field's frame of refrence
                 val angle = -(robotState.ppThetaRad + Math.PI/2 + skew)
 
                 var rotX = input.jx1 * cos(angle) - input.jy1 * sin(angle)
@@ -51,6 +54,7 @@ class DriveMachine(private val hw: GerthaHardwareMap) {
                 hw.frontRight.power = frontRightPower
                 hw.backRight.power = backRightPower
             }
+            //Target is set inside REmoverIMPL
             State.PID2POINT -> {
                 removerImpl.tick(
                     robotState.ppX,

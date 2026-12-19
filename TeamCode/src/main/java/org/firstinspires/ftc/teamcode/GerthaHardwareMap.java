@@ -31,13 +31,13 @@ import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems.
 
 public class GerthaHardwareMap extends HardwareMapper {
 
-    public static final double POLLEN_UP = 0.07;
-    public static final double POLLEN_ONLY = 0.42;
-    public static final double POLLEN_EXTRACT = 0.5;
+    public static final double POLLEN_UP = 0.07; //Servo settings for Ramp(let everything through)
+    public static final double POLLEN_ONLY = 0.42;//Servo settings for Ramp(nectar block)
+    public static final double POLLEN_EXTRACT = 0.5;//Servo settings for Ramp(down position, take out of flower)
     public static final double DISTANCE_THRESHOLD = 3.5;
-    public static final double POLLEN_GO = 0.58;
-    public static final double POLLEN_STOP = 0.34;
-    public static final double AUTO_SHOOT_SPEED = 820.0;
+    public static final double POLLEN_GO = 0.58; //Servo settings for pollen ball stop (Open)
+    public static final double POLLEN_STOP = 0.34;//Servo settings for pollen ball stop (Closed)
+    public static final double AUTO_SHOOT_SPEED = 820.0;    //Default shooter speed if it breaks
     public static final double ANGLE_OF_SHOT = 1.222;
     //0.995
     //1.188
