@@ -3,9 +3,12 @@ package org.firstinspires.ftc.teamcode;
 
 import static java.lang.Math.abs;
 
+import android.util.Size;
+
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -58,10 +61,12 @@ public class  ApriltagIsLookingUp extends LinearOpMode {
         aprilTag = AprilTagProcessor.easyCreateWithDefaults();
 
         if (USE_WEBCAM) {
-            visionPortal = VisionPortal.easyCreateWithDefaults(
-                    hardwareMap.get(WebcamName.class, "Webcam 1"),
-                    aprilTag
-            );
+            visionPortal = new VisionPortal.Builder()
+                    .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
+                    .setCameraResolution(new Size(800, 600))
+                    .setStreamFormat(VisionPortal.StreamFormat.YUY2)
+                    .addProcessor(aprilTag)
+                    .build();
         } else {
             visionPortal = VisionPortal.easyCreateWithDefaults(
                     BuiltinCameraDirection.BACK, aprilTag);
