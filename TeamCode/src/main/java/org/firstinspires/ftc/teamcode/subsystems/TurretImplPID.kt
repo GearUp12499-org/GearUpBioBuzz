@@ -11,7 +11,7 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
         const val TICKS_PER_DEGREE = 74.959
         const val GEAR_RATIO = (1.0/2.0)
 
-        const val MAX_DEGREES_PER_SECOND = 400.5 * GEAR_RATIO
+        const val MAX_DEGREES_PER_SECOND = 650.5 * GEAR_RATIO
         const val CLOCKWISE_DEG_LIMIT = -90.0
         const val COUNTER_CLOCKWISE_DEG_LIMIT = 90.0
         const val SLEW_RATE_LIMITER = 1.0
@@ -19,7 +19,7 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
 
         const val I_SPEED_LIMIT = 14000
 
-        var kv = 0.0 //1 / MAX_DEGREES_PER_SECOND
+        var kv = 1 / MAX_DEGREES_PER_SECOND
         var ks = 0.075
         var kp = 0.008
         var ki = 0.0001
