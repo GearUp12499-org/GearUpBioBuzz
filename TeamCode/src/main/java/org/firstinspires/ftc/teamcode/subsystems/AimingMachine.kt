@@ -21,7 +21,9 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 
         NO_NOTHING,
         AUTO,
-        TURRET_NO_SHOOTER
+        TURRET_NO_SHOOTER,
+
+        TEST_TURRET
     }
 
     lateinit var state: State
@@ -40,6 +42,8 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
     var autoAngleDeg = 0.0
 
     var EXTRA = 0.0
+
+    var TEST = 0.0
 
     fun setHardcode(vel: Double) {
         constantVel = vel
@@ -91,7 +95,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
 //        Log.i("bottom", bottom.toString())
         Log.i("Target", velShooter.toString())
 
-        val targetDeg = getTargetFromPinpoint(robotState.ppRobotPose)
+        val targetDeg = getTargetFromPinpoint(robotState.ppRobotPose) + TEST
 
         when (state) {
             State.FULL -> {
@@ -157,6 +161,9 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
                 if (input.start2) {
                     state = State.FULL
                 }
+            }
+            State.TEST_TURRET -> {
+                turretImplPID.update(targetDeg)
             }
         }
     }

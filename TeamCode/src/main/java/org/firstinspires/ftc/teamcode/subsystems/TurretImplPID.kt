@@ -2,29 +2,28 @@ package org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.subsystems
 
 import android.util.Log
 import org.firstinspires.ftc.teamcode.GerthaHardwareMap
-import org.firstinspires.ftc.teamcode.hardware.RobotPose
-import org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.hardware.PoseSet
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 
 class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: RobotState) {
 
     //servo is in CR, counter clockwise is positive ticks, don't know ticks per degree yet
     companion object {
         const val TICKS_PER_DEGREE = 74.959
+        const val GEAR_RATIO = (1.0/2.0)
+
+        const val MAX_DEGREES_PER_SECOND = 400.5 * GEAR_RATIO
         const val CLOCKWISE_DEG_LIMIT = -90.0
         const val COUNTER_CLOCKWISE_DEG_LIMIT = 90.0
-        const val SLEW_RATE_LIMITER = 0.1
+        const val SLEW_RATE_LIMITER = 1.0
         const val I_DEG_THRESHOLD = 10.0
 
         const val I_SPEED_LIMIT = 14000
 
-        var kv = 0.071
-
-        var kp = 0.006
+        var kv = 0.0 //1 / MAX_DEGREES_PER_SECOND
+        var ks = 0.075
+        var kp = 0.008
         var ki = 0.0001
-        var kd = 0.00013 //divide by 10
+        var kd = 0.0004 //divide by 10
     }
 
     var prevError = 0.0
@@ -32,6 +31,8 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
 
     var I_sum = 0.0
     var prevPower = 0.0
+
+    var prevTarget = 0.0
 
     //let's just do everything in degrees
     fun update(targetDeg: Double) {
@@ -56,6 +57,14 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
 
         val d = if (dt > 0.0) kd * (errorDeg - prevError) / dt else 0.0
 
+        val omega = if (dt > 0.0) (targetDeg - prevTarget) /dt else 0.0
+
+        Log.i("omega", omega.toString())
+        val v = (kv * omega)
+        Log.i("turretV", v.toString())
+
+
+
         prevError = errorDeg
 
         if (abs(d/kd) < I_SPEED_LIMIT) {
@@ -65,15 +74,15 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
         }
         val i = ki * I_sum
 
-        var power = p + i - d
+        var power = p + i + d + v
+
 
         if (errorDeg > 0) {
-            power += kv
+            power += ks
         }
         else {
-            power -= kv
+            power -= ks
         }
-
 
         power = when {
             power > prevPower + SLEW_RATE_LIMITER -> prevPower + SLEW_RATE_LIMITER
@@ -93,7 +102,11 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
             return
         }
 
+        Log.i("turretPower", power.toString())
+
         hw.pollenTurret.power = power
+
+        prevTarget = targetDeg
 
         Log.i("TurretError", errorDeg.toString())
         Log.i("TurretPower", power.toString())
