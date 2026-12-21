@@ -5,6 +5,7 @@ import static java.lang.Math.abs;
 
 import android.util.Size;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -27,14 +28,24 @@ public class  ApriltagIsLookingUp extends LinearOpMode {
 
     private static final boolean USE_WEBCAM = true;
 
+    private int TEST_EXPOSURE = 10;
+    private int TEST_GAIN = 20;
+
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
+    double fx = 398.90941835;
+    double fy = 399.135631;
+    double cx = 610.49152201;
+    double cy = 349.01652224;
 
     @Override
     public void runOpMode() {
         initAprilTag();
         telemetry.addLine("Camera initialized");
         telemetry.update();
+
+
+
 
         GerthaHardwareMap hw = new GerthaHardwareMap(hardwareMap);
         PoseSet poseSet = new PoseSet(true);
@@ -44,10 +55,12 @@ public class  ApriltagIsLookingUp extends LinearOpMode {
         ShooterImpl shooterImpl = new ShooterImpl(hw);
         shooterImpl.init();
         shooterImpl.setTarget(800);
+        FtcDashboard.getInstance().startCameraStream(visionPortal, 30);
         waitForStart();
 
         while (opModeIsActive()) {
             telemetryAprilTag();
+
             telemetry.update();
 
 //            shooterImpl.tickShooter();
@@ -63,8 +76,8 @@ public class  ApriltagIsLookingUp extends LinearOpMode {
         if (USE_WEBCAM) {
             visionPortal = new VisionPortal.Builder()
                     .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
-                    .setCameraResolution(new Size(800, 600))
-                    .setStreamFormat(VisionPortal.StreamFormat.YUY2)
+                    .setCameraResolution(new Size(1280, 720))
+                    .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                     .addProcessor(aprilTag)
                     .build();
         } else {
@@ -93,6 +106,9 @@ public class  ApriltagIsLookingUp extends LinearOpMode {
                 double roll = detection.ftcPose.roll;
                 double pitch = detection.ftcPose.pitch;
                 double yaw = detection.ftcPose.yaw;
+
+                double range = detection.ftcPose.range;
+                telemetry.addData("range", range);
 
                 String clusterName = clusterDet.metadata.name;
 

@@ -163,6 +163,18 @@
             focalLength="591.30790079f, 592.64533678f"
             principalPoint="916.9039375f, 531.51110523f"
             size="1920 1080" />
+        <Calibration
+            distortionCoefficients="0.0134743,  -0.03802379, -0.00026103, -0.00019916,  0.00777622, 0f, 0f, 0f"
+            focalLength="398.90941835, 399.135631"
+            principalPoint="610.49152201, 349.01652224"
+            size="1280 720"
+            />
+        <Calibration
+            distortionCoefficients="-1.52412615e-03f, -1.36009199e-02f,  1.11051710e-05f,  2.58490013e-04f, -2.59089756e-03f, 0f, 0f, 0f"
+            focalLength="242.02760857f, 242.10388426f"
+            principalPoint="302.23384883f, 231.81393696f"
+            size="640 480"
+            />
 <!--        <Calibration-->
 <!--            distortionCoefficients="0.00491909f, -0.02562931f, -0.00016986f, -0.00024447f, 0.00420993f,0f,0f,0f"-->
 <!--            focalLength="394.2052672f, 395.09689119f"-->
