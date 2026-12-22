@@ -1,0 +1,214 @@
+name: Gear Up weekly review
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+      timezone: America/Los_Angeles
+  workflow_dispatch:
+    inputs:
+      force_review:
+        description: Force review even if no code changed
+        type: boolean
+        default: false
+      publish:
+        description: Create a GitHub issue (leave unchecked to preview only)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: gearup-weekly-review
+  cancel-in-progress: false
+
+env:
+  REPO_URL: https://github.com/${{ github.repository }}
+  ISSUES: repos/${{ github.repository }}/issues
+  REVIEW_LIST: repos/${{ github.repository }}/issues?state=all&sort=created&direction=desc&per_page=100
+  # Read our six latest reviews, including closed issues and the original issue format.
+  HISTORY: |
+    [.[][] | select(.user.login == "github-actions[bot]" and .pull_request == null)
+     | (.body // "") as $body
+     | .number as $number
+     | $body | capture("^<!-- gearup-weekly:v[12] run=(?<run>[0-9]+) head=(?<head>[0-9a-f]{40})( delivery=(pending|sent|rejected))? -->")
+     | . + {number: $number, body: $body}][:6]
+
+jobs:
+  review:
+    # Add OPENAI_API_KEY as an Actions secret before the first review.
+    if: >-
+      github.repository == 'GearUp12499-org/GearUpBioBuzz' &&
+      github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      previous: ${{ steps.context.outputs.previous }}
+      title: ${{ steps.preview.outputs.title }}
+      body: ${{ steps.preview.outputs.body }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find robot changes and collect previous reviews
+        id: context
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_review }}
+          HAS_ISSUES: ${{ github.event.repository.has_issues }}
+        run: |
+          reviews="$RUNNER_TEMP/reviews.json"
+          if [[ "$HAS_ISSUES" == false ]]; then
+            echo '[]' > "$reviews"
+          else
+            gh api --paginate "$REVIEW_LIST" | jq -s "$HISTORY" > "$reviews"
+          fi
+          if jq -e 'any(.[]; .run == env.GITHUB_RUN_ID)' "$reviews" >/dev/null; then
+            echo "This run already created an issue." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          week=$(git rev-list --first-parent -1 --before='7 days ago' HEAD)
+          week=${week:-$(git mktree </dev/null)}
+          base=$(jq -r '.[0].head // empty' "$reviews")
+          if [[ -n "$base" ]]; then
+            git merge-base --is-ancestor "$base" HEAD || { echo "Previous review is outside this branch."; exit 1; }
+          else
+            base=$week
+          fi
+          changed_robot_paths() {
+            git diff --name-only --no-renames "$1" HEAD -- ':(glob)TeamCode/**/*.java' ':(glob)TeamCode/**/*.kt' \
+              TeamCode/build.gradle TeamCode/build.gradle.kts build.gradle build.common.gradle build.dependencies.gradle settings.gradle
+          }
+          # Only unreviewed changes trigger a post. The rolling week sets the review priorities.
+          files=$(changed_robot_paths "$base")
+          if [[ -z "$files" && "$FORCE" != true ]]; then
+            echo "No robot code or build changes. Skipping review." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mode=changes
+          if [[ -z "$files" ]]; then mode=snapshot; fi
+
+          weekly_files=$(changed_robot_paths "$week")
+          jq --arg mode "$mode" --arg base "$base" --arg week "$week" \
+            --arg files "$files" --arg weekly "$weekly_files" \
+            '{mode: $mode, base: $base, week: $week, head: env.GITHUB_SHA, repo: env.REPO_URL,
+              weekly_paths: ($weekly | split("\n")), changed_paths: ($files | split("\n")),
+              reviews: .}' "$reviews" > .github/gearup/context.json
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "previous=$(jq -r '.[0].number // empty' "$reviews")" >> "$GITHUB_OUTPUT"
+
+      - name: Write the Markdown review
+        if: steps.context.outputs.mode != ''
+        id: codex
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1.15
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: .github/gearup/weekly-review.md
+          output-file: ${{ runner.temp }}/gearup-review.md
+          effort: high
+          permission-profile: ':read-only'
+          safety-strategy: drop-sudo
+
+      - name: Preview the full review and prepare the issue
+        if: steps.context.outputs.mode != ''
+        id: preview
+        shell: bash
+        env:
+          MODE: ${{ steps.context.outputs.mode }}
+          PREVIOUS: ${{ steps.context.outputs.previous }}
+        run: |
+          REPORT=$(<"$RUNNER_TEMP/gearup-review.md")
+          if [[ ! "$REPORT" =~ [^[:space:]] ]]; then
+            echo "The review is empty." >&2
+            exit 1
+          fi
+          # Accept source links at HEAD and commit links verified against this branch.
+          remaining=${REPORT//"$REPO_URL/blob/$GITHUB_SHA/"/}
+          while [[ $remaining =~ \]\("$REPO_URL/commit/"([0-9a-f]{40})\) ]]; do
+            commit=${BASH_REMATCH[1]}
+            git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "Unverified commit link." >&2; exit 1; }
+            remaining=${remaining//"${BASH_REMATCH[0]}"/}
+          done
+          if grep -Eiq '@|<!--|gh[pousr]_|sk-[a-z0-9_-]{20,}|<script|!\[|https?://|www\.|<img|<a |javascript:|data:text|REPO/blob/SHA|REPO/commit/FULL' <<< "$remaining"; then
+            echo "Unexpected mention, link, markup or possible secret." >&2
+            exit 1
+          fi
+          # Generate only local jump targets after checking the model's untrusted Markdown.
+          REPORT=$(python3 -I .github/gearup/link_findings.py <<< "$REPORT")
+          title="Gear Up 12499 | Software review · $(TZ=America/Los_Angeles date +%F)"
+          if [[ "$MODE" == snapshot ]]; then title="$title (snapshot)"; fi
+          links="[Reviewed commit]($REPO_URL/commit/$GITHUB_SHA)"
+          if [[ "$MODE" == changes ]]; then
+            base=$(jq -r .base .github/gearup/context.json)
+            if git cat-file -e "$base^{commit}" 2>/dev/null; then
+              links+=" · [Changes reviewed]($REPO_URL/compare/$base...$GITHUB_SHA)"
+            fi
+          fi
+          if [[ -n "$PREVIOUS" ]]; then links+=" · [Previous review]($REPO_URL/issues/$PREVIOUS)"; fi
+          footer=$(cat <<EOF
+          ---
+
+          $links
+
+          Static review. Verify behavior on the robot.
+
+          <details>
+          <summary>How to stop reviews</summary>
+
+          - Open [the workflow]($REPO_URL/actions/workflows/weekly-review.yml) → three dots → **Disable workflow**.
+          - Open [this run]($REPO_URL/actions/runs/$GITHUB_RUN_ID) → **Cancel workflow** if still running.
+
+          </details>
+          EOF
+          )
+          printf '# %s\n\n%s\n\n%s\n' "$title" "$REPORT" "$footer" >> "$GITHUB_STEP_SUMMARY"
+
+          # Leave room for the marker and footer. A condensed issue links back to the full summary.
+          issue_bytes=60000
+          if (( $(printf %s "$REPORT" | wc -c) > issue_bytes )); then
+            compact=$(sed '/^<details>$/,/^<\/details>$/d' <<< "$REPORT")
+            if (( $(printf %s "$compact" | wc -c) > issue_bytes )); then
+              # Table-only issues need to jump to the full findings in the run summary.
+              compact=$(LC_ALL=C awk -v max="$issue_bytes" -v run="$REPO_URL/actions/runs/$GITHUB_RUN_ID" '
+                !bytes && !/^\|/ {next}
+                !/^\|/ {exit}
+                {sub(/\]\(#user-content-gearup-finding-/, "](" run "#user-content-gearup-finding-")}
+                (bytes += length($0) + 1) > max {exit}
+                {print}' <<< "$REPORT")
+            fi
+            REPORT="$compact"$'\n\n'"Condensed for GitHub. [Read the full review in the run summary]($REPO_URL/actions/runs/$GITHUB_RUN_ID)."
+          fi
+          body="$REPORT"$'\n\n'"$footer"
+          delimiter=$(cat /proc/sys/kernel/random/uuid)
+          printf 'title=%s\nbody<<%s\n%s\n%s\n' "$title" "$delimiter" "$body" "$delimiter" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: review
+    if: needs.review.outputs.body != '' && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      # No checkout or model access in this job. Treat the Markdown as data.
+      - name: Create one review issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ needs.review.outputs.title }}
+          BODY: ${{ needs.review.outputs.body }}
+          PREVIOUS: ${{ needs.review.outputs.previous }}
+        run: |
+          latest=$(gh api --paginate "$REVIEW_LIST" | jq -sr "$HISTORY | .[0].number // empty")
+          if [[ "$latest" != "$PREVIOUS" ]]; then
+            echo "Another review was published. Skipping this one." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          marker="<!-- gearup-weekly:v2 run=$GITHUB_RUN_ID head=$GITHUB_SHA -->"
+          url=$(gh api "$ISSUES" -f title="$TITLE" -f body="$marker"$'\n'"$BODY" --jq .html_url)
+          echo "[Open the review]($url)" >> "$GITHUB_STEP_SUMMARY"
