@@ -89,7 +89,8 @@ class TurretImplPID(private val hw: GerthaHardwareMap, private val robotState: R
             power = -1.0
         }
 
-        if (abs(errorDeg) < 1 && hw.pollenTurretEncoder.getVelocity() < 5) {
+        if (abs(errorDeg) < 1 && abs(hw.pollenTurretEncoder.getVelocity()) < 5) {
+            hw.pollenTurret.power = 0.0
             return
         }
 

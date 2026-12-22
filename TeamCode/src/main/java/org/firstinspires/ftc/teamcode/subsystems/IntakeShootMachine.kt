@@ -53,7 +53,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
         val wedgeBlue = hw.wedgeColor.blue()
         val wedgeGreen = hw.wedgeColor.green()
 
-        if (state != State.SHOOT || state != State.PRE_SHOOT){
+        if (state != State.SHOOT && state != State.PRE_SHOOT){
 
 //            if(chokeRed < 400) {
 //                if (chokeBlue - chokeGreen > 20 && chokeBlue - chokeRed > 20) {
@@ -159,7 +159,7 @@ class IntakeShootMachine(private val hw: GerthaHardwareMap, private var isAuto: 
             State.SHOOT -> {
                 if (justTransitioned){
                     hw.setIntakePower(SHOOT_POWER)
-                    hw.PUSH_THRESHOLD = 0.0
+//                    hw.PUSH_THRESHOLD = 0.0
                     clearTimers()
                     Log.i("intake", getElapsedSec(stateStartTimeNs).toString())
                 }

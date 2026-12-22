@@ -7,6 +7,7 @@ abstract class FusionAuto (isRed: Boolean): LinearAuto(isRed){
         State.WAIT_FOR_TIME,
         State.DRIVE_TO_LEFT_SCORE,
         State.SHOOT,
+        State.PREPARK,
         State.PARK
     )
 

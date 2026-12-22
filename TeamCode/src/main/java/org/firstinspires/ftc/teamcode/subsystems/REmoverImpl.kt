@@ -140,10 +140,12 @@ class REmoverImpl {
     ) {
 
         if (finished) {
-            hw.frontLeft.power = 0.0
-            hw.frontRight.power = 0.0
-            hw.backLeft.power = 0.0
-            hw.backRight.power = 0.0
+            if (stopCond != StopConditions.Waypoint) {
+                hw.frontLeft.power = 0.0
+                hw.frontRight.power = 0.0
+                hw.backLeft.power = 0.0
+                hw.backRight.power = 0.0
+            }
             return
         }
         currentTime = runtime.time()

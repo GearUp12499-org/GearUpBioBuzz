@@ -89,8 +89,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
     private var autoStartTimeNs: Long = 0L
 
-    private var emptyLoops = 0
-    private var totalLoops = 0
+    private var emptyFrames = 0
+    private var totalFrames = 0
 
     var poseSet = PoseSet(isRed)
     open var startPose: RobotPose = poseSet.CLOSE_START
@@ -187,10 +187,10 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 State.DRIVE_TO_SCORE -> {
 //                    robotState.liveUpdate = true
                     if (justTransitioned){
-                        if (abs(robotState.ppY - (poseSet.SCORE_RIGHT_B.y - 7.22)) < 10.0) {
+                        if (abs(robotState.ppY - (poseSet.SCORE_RIGHT_B.y - 7.22)) < 15.0) {
                             Log.i("DRIVINGTOSCORE", "drove under")
                             val scoringPose = if (robotState.rightHive) poseSet.SCORE_RIGHT_B else poseSet.SCORE_LEFT_B
-                            if (distance(poseSet.SCORE_RIGHT_B) > 80.0) {
+                            if (distance(scoringPose) > 80.0) {
                                 aimingMachine.autoAngleDeg = 0.0
                                 state = State.UNDER_WAYPOINT
                                 continue
@@ -476,20 +476,22 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 State.SCAN_HIVE -> {
                     if (justTransitioned) {
                         robotState.liveUpdate = true
-                        emptyLoops = 0
-                        totalLoops = 0
+                        emptyFrames = 0
+                        totalFrames = 0
                     }
-                    totalLoops += 1
+                    if (robotState.aprilTag.freshDetections != null){
+                        totalFrames += 1
+                    }
                     if (!robotState.isNotEmpty || robotState.onlySeesOtherColor) {
-                        emptyLoops += 1
+                        emptyFrames += 1
                     } else {
-                        emptyLoops = 0
+                        emptyFrames = 0
                     }
 
-                    if (totalLoops >= 5) {
-                        if (emptyLoops >=2 ){
+                    if (totalFrames >= 5) {
+                        if (emptyFrames >=2 ){
                             Log.i("auto", "flipped")
-                            if (distance(poseSet.GARDEN_LOOK) < 5.0 || distance(poseSet.DRIVER_FLOWER_INTAKE) < 5.0) {
+                            if (distance(poseSet.DRIVER_FLOWER_PRESCORE) < 5.0 || distance(poseSet.DRIVER_FLOWER_INTAKE) < 5.0) {
                                 robotState.rightHive = false
                             } else if (distance(poseSet.OTHER_FLOWER_INTAKE) < 5.0) {
                                 robotState.rightHive = true
@@ -532,6 +534,7 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                             conditionContiniousStartTimeNs = System.nanoTime()
                         } else if (getElapsedSec(conditionContiniousStartTimeNs) > 0.4){
                             nextState()
+                            continue
                         }
                     } else {
                         conditionContiniousStartTimeNs = 0L
@@ -582,6 +585,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
                 }
                 State.PREPARK -> {
                     if (justTransitioned){
+                        parking = true
+
                         if (distance(poseSet.PARK_WAYPOINT_LEFT) > 60.0){
                             state = State.HIVE_WAYPOINT_1
                         }
