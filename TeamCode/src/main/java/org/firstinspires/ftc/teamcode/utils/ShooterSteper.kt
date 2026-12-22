@@ -62,11 +62,11 @@ class ShooterSteper : LinearOpMode() {
                 robotState.rightHive = !robotState.rightHive
             }
             if (gamepad1.dpad_down) {
-                shooterImpl.pushThreshold = 0
+                hw.PUSH_THRESHOLD = 0.0
             } else {
-                shooterImpl.pushThreshold = shooterImpl.defaultPushThreshold
+                hw.PUSH_THRESHOLD = 60.0
             }
-            telemetry.addData("push threshold", shooterImpl.pushThreshold)
+            telemetry.addData("push threshold", hw.PUSH_THRESHOLD)
             telemetry.addData("RightHive", robotState.rightHive)
             telemetry.addData("TurretTarget", target)
             telemetry.addData("ActualTurret", robotState.currentDeg)
@@ -96,7 +96,7 @@ class ShooterSteper : LinearOpMode() {
             telemetry.addLine("XYA: (%.2f %.2f %.2f)".format(robotState.ppX, robotState.ppY, robotState.ppThetaDeg))
             telemetry.update()
 
-            if ((System.nanoTime()-start)/1e9 < 0.055){
+            while ((System.nanoTime()-start)/1e9 < 0.04){
                 sleep(1)
             }
         }

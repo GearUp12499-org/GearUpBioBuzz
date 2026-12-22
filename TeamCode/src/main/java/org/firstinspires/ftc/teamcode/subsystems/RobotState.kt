@@ -73,6 +73,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
     fun init(ppStartPose: RobotPose){ //DO NOT CALL IN TELEOP
 //        hw.pinpoint.resetPosAndIMU()
         hw.pinpoint.position = ppStartPose.asPose2D
+        hw.pinpoint.update()
         val ppPose = hw.pinpoint.position
         ppX = ppPose.getX(DistanceUnit.INCH)
         ppY = ppPose.getY(DistanceUnit.INCH)
@@ -96,7 +97,6 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
 
         if (!isAuto) {
 //            visionPortal.close()
-//            visionPortal.stopStreaming()
         }
 
         hw.pinpoint.update()
@@ -244,7 +244,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                         else if (abs(roll) < 90 && isRed){
                             Log.i("hive", "c")
                             rightHive = true
-                        } else if (pitch < 90 && !isRed){
+                        } else if (abs(roll) < 90 && !isRed){
                             Log.i("hive", "d")
                             rightHive = false
                         }
@@ -258,7 +258,7 @@ class RobotState(private val hw: GerthaHardwareMap, val isRed: Boolean = true, v
                         } else if (abs(roll) < 90 && isRed){
                             Log.i("hive", "g")
                             rightHive = false
-                        } else if (pitch < 90 && !isRed){
+                        } else if (abs(roll) < 90 && !isRed){
                             Log.i("hive", "h")
                             rightHive = true
                         }

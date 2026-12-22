@@ -163,6 +163,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
 
         while (opModeIsActive()) {
 
+            val start = System.nanoTime()
+
             if (getElapsedSec(autoStartTimeNs) >= 26.0 && !parking && state != State.DONE){
                 state = State.PREPARK
                 currentIndex = autoSequence.size -2
@@ -660,6 +662,8 @@ abstract class LinearAuto(private val isRed: Boolean) : LinearOpMode() {
             Log.i("state", state.toString())
             Log.i("removerImpl", driveMachine.removerImpl.finished.toString())
 
+
+            Log.i("loopTime", ((System.nanoTime() - start)/1e9).toString())
         }
         StaticStore.mark()
     }

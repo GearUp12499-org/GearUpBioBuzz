@@ -29,8 +29,6 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
     var targetInRPM = 0.0
 
     public var f = 0.0
-    val defaultPushThreshold = 200
-    var pushThreshold = defaultPushThreshold
 
     var mode = false
 
@@ -43,7 +41,7 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
     }
 
     fun tickShooterOld(){
-        val targetMode = (target - hw.pollenShooter.velocity) <= pushThreshold
+        val targetMode = (target - hw.pollenShooter.velocity) <= hw.PUSH_THRESHOLD
         if (targetMode != mode) if (targetMode) hw.setPollenVelocity(target)
         mode = targetMode
         if (!mode)
@@ -65,7 +63,10 @@ class ShooterImpl (private val hw: GerthaHardwareMap) {
 
         val i = (error * (currentTime - prevTime)) * KI
 
-        val d = ((error - prevError) / (currentTime - prevTime)) * KD
+        var d = 0.0
+        if (currentTime - prevTime != 0L) {
+            d = ((error - prevError) / (currentTime - prevTime)) * KD
+        }
 
         f = targetVoltage / currentVoltage
         

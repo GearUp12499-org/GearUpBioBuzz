@@ -15,6 +15,7 @@ import kotlin.math.tan
 
 class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: PoseSet, private val robotState: RobotState) {
 
+    //TODO I_SPEED_LIMIT never gets reached
     enum class State {
         FULL,
         NO_TURRET,
@@ -49,6 +50,7 @@ class AimingMachine(private val hw: GerthaHardwareMap, private val poseSet: Pose
         state = State.FULL
         prevState = State.FULL
         targetPose = poseSet.LEFT_HIVE_AT
+        shooterImpl.init()
         shooterImpl.setTarget(AUTO_SHOOT_SPEED)
     }
 

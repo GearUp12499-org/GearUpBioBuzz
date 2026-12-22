@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.org.firstinspires.ftc.teamcode.opModes
 
 import android.util.Log
+import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
@@ -33,12 +34,22 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
         val intakeShootMachine = IntakeShootMachine(hw)
         val rampMachine = RampMachine(hw)
 
-        if (StaticStore.duration() > 30.seconds) {
+        val lynxModules = hardwareMap.getAll(LynxModule::class.java)
+        for (module in lynxModules) {
+            module.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL
+        }
+
+        if (StaticStore.duration() > 40.seconds) {
             hw.pinpoint.resetPosAndIMU()
             hw.pollenTurretEncoder.reset()
         }
 
         robotState.update()
+
+        hw.pinpoint.position = RobotPose(robotState.ppX, robotState.ppY + FUDGE, robotState.ppThetaRad).asPose2D
+        while (opModeInInit()){
+            robotState.update()
+        }
 
         waitForStart()
 
@@ -46,15 +57,16 @@ abstract class TeleOperation(val isRed: Boolean): LinearOpMode() {
         intakeShootMachine.init()
         rampMachine.init()
         aimingMachine.init()
-        robotState.liveUpdate = true
+        robotState.liveUpdate = false
 
-        hw.pinpoint.position = RobotPose(robotState.ppX, robotState.ppY + FUDGE, robotState.ppThetaRad).asPose2D
-        while (opModeInInit()){
-            robotState.update()
-        }
+
         while (opModeIsActive()) {
 
             val start = System.nanoTime()
+
+            for (module in lynxModules) {
+                module.clearBulkCache()
+            }
 
             robotState.update()
             gamepadState.update()

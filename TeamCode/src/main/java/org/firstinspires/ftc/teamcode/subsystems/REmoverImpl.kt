@@ -79,6 +79,8 @@ class REmoverImpl {
 
         finished = false
 
+        sumF = 0.0
+
         val ppx = currentPose.x
         val ppy = currentPose.y
         val ppaRad = currentPose.a

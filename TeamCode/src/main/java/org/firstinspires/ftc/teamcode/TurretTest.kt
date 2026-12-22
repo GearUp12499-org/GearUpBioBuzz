@@ -91,7 +91,7 @@ class TurretTest: LinearOpMode() {
             turretImplPID.update(target)
             gamepadState.update()
 
-            while ((System.nanoTime()-start)/1e9 < 0.055){
+            while ((System.nanoTime()-start)/1e9 < 0.04){
                 sleep(1)
             }
 

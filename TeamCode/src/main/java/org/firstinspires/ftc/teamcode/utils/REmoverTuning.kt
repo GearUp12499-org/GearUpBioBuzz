@@ -79,15 +79,15 @@ class REmoverTuning: LinearOpMode() {
             robotState.update()
             driveMachine.update(robotState, gamepadState)
 
-            telemetry.addData("FKP", REmoverImpl.WKP)
-            telemetry.addData("FKD", REmoverImpl.WKD)
-            telemetry.addData("FKI", REmoverImpl.WKI)
+            telemetry.addData("KP", REmoverImpl.WKP)
+            telemetry.addData("KD", REmoverImpl.WKD)
+            telemetry.addData("KI", REmoverImpl.WKI)
             telemetry.addData("x", robotState.ppX)
             telemetry.addData("y", robotState.ppY)
             telemetry.addData("theta", robotState.ppThetaRad)
             telemetry.update()
 
-            while ((System.nanoTime()-start)/1e9 < 0.055){
+            while ((System.nanoTime()-start)/1e9 < 0.04){
                 sleep(1)
             }
         }
